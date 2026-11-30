@@ -6,22 +6,26 @@
 <title>Доска целей</title>
 <style>
 :root{
-  --bg:#f3f4f6; --surface:#ffffff; --surface2:#f8f9fb; --text:#1d2129; --muted:#6b7280;
-  --border:#e2e5ea; --accent:#4f6bed; --accent-text:#fff; --grid:#d5d9e0;
+  --hue:#4f6bed;
+  --bg:color-mix(in srgb,var(--hue) 5%,#f3f4f6); --surface:#ffffff; --surface2:color-mix(in srgb,var(--hue) 4%,#f7f8fa);
+  --text:#1d2129; --muted:#6b7280; --border:color-mix(in srgb,var(--hue) 8%,#e2e5ea);
+  --accent:var(--hue); --accent-text:#fff; --grid:color-mix(in srgb,var(--hue) 18%,#d5d9e0);
   --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
   --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.07);
   --line:#9aa3b2;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#14161a; --surface:#1e2127; --surface2:#252931; --text:#e8eaef; --muted:#9aa1ad;
-    --border:#2f343d; --accent:#7b8ff5; --accent-text:#0f1115; --grid:#2a2f37;
+    --bg:color-mix(in srgb,var(--hue) 7%,#121418); --surface:color-mix(in srgb,var(--hue) 4%,#1c1f25); --surface2:color-mix(in srgb,var(--hue) 6%,#23272f);
+    --text:#e8eaef; --muted:#9aa1ad; --border:color-mix(in srgb,var(--hue) 10%,#2d323b);
+    --accent:color-mix(in srgb,var(--hue) 70%,#fff); --accent-text:#101216; --grid:color-mix(in srgb,var(--hue) 15%,#2a2f37);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); --line:#6b7385;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#14161a; --surface:#1e2127; --surface2:#252931; --text:#e8eaef; --muted:#9aa1ad;
-  --border:#2f343d; --accent:#7b8ff5; --accent-text:#0f1115; --grid:#2a2f37;
+  --bg:color-mix(in srgb,var(--hue) 7%,#121418); --surface:color-mix(in srgb,var(--hue) 4%,#1c1f25); --surface2:color-mix(in srgb,var(--hue) 6%,#23272f);
+  --text:#e8eaef; --muted:#9aa1ad; --border:color-mix(in srgb,var(--hue) 10%,#2d323b);
+  --accent:color-mix(in srgb,var(--hue) 70%,#fff); --accent-text:#101216; --grid:color-mix(in srgb,var(--hue) 15%,#2a2f37);
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); --line:#6b7385;
 }
 *{box-sizing:border-box}
@@ -36,22 +40,33 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.danger{color:var(--bad)}
 .btn.ghost{border-color:transparent;background:transparent}
 input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;width:100%}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+input[type=color]{padding:0;width:26px;height:26px;border-radius:50%;border:2px solid var(--border);cursor:pointer;background:none}
 textarea{resize:vertical;min-height:70px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.muted{color:var(--muted)} .small{font-size:12px}
+.grow{flex:1}
 
 /* top bar */
 header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border)}
-header h1{font-size:16px;margin:0 8px 0 0;white-space:nowrap}
-header .sep{width:1px;height:24px;background:var(--border)}
-header .grow{flex:1}
-#search{width:180px}
+header h1{font-size:16px;margin:0 4px 0 0;white-space:nowrap}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:4px 12px;border-radius:7px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ctx{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.ctx.on{display:flex}
+#calTitle{min-width:150px;text-align:center}
+#search{width:170px}
+#grPeriod{width:auto}
 #timerBox{display:none;align-items:center;gap:8px;background:var(--accent);color:var(--accent-text);border-radius:8px;padding:4px 6px 4px 10px;font-variant-numeric:tabular-nums}
 #timerBox.on{display:flex}
-#timerBox button{background:rgba(255,255,255,.2);border:0;color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer}
+#timerBox button{background:rgba(255,255,255,.22);border:0;color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer}
 
 /* board */
-#viewport{position:fixed;left:0;right:0;bottom:0;top:var(--top,50px);overflow:hidden;cursor:grab;touch-action:none;
-  background-color:var(--bg);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.2px)}
+#viewport{position:fixed;left:0;right:0;bottom:0;top:var(--top,50px);overflow:hidden;cursor:grab;touch-action:none;background-color:var(--bg)}
+#viewport[data-bg=dots]{background-image:radial-gradient(var(--grid) 1.2px,transparent 1.2px)}
+#viewport[data-bg=grid]{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+#viewport[data-bg=plain]{background-image:none}
 #viewport.panning{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
@@ -68,19 +83,23 @@ header .grow{flex:1}
 .cell.dim{opacity:.3}
 .cell.hit{box-shadow:0 0 0 3px var(--warn),var(--shadow)}
 .cell.drop{box-shadow:0 0 0 3px var(--accent),var(--shadow)}
+.cell.collapsed{padding-bottom:8px}
+.cell.collapsed .head{margin-bottom:2px}
 .cell .head{display:flex;align-items:center;gap:7px;margin-bottom:8px;cursor:move}
-.badge{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:2px 6px;border-radius:5px}
+.fold{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 2px;font-size:13px;opacity:0;transition:opacity .12s}
+.cell:hover .fold,.cell.collapsed .fold{opacity:1}
+.badge{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:2px 6px;border-radius:5px;white-space:nowrap}
 .cell .title{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .cell .desc{color:var(--muted);font-size:12.5px;margin:-3px 0 8px;white-space:pre-wrap;max-height:54px;overflow:hidden}
+.summary{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:3px 0}
-.muted{color:var(--muted)} .small{font-size:12px}
 .bar{height:9px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin:2px 0 6px}
 .bar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
 .chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);margin:4px 0}
 .chip.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
 .chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
 .chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:3px 0;cursor:pointer}
-.chk input{width:auto;margin-top:2px;accent-color:var(--c)}
+.chk input{margin-top:2px;accent-color:var(--c)}
 .chk.done span{text-decoration:line-through;color:var(--muted)}
 .done-badge{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--ok)}
 .spark{display:flex;align-items:flex-end;gap:2px;height:34px;margin:6px 0 4px;padding:2px;background:var(--surface2);border-radius:6px}
@@ -92,29 +111,33 @@ header .grow{flex:1}
 .port{position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--surface);border:2px solid var(--c);cursor:crosshair;opacity:.55;transition:transform .12s,opacity .12s}
 .cell:hover .port{opacity:1}
 .port:hover{transform:scale(1.25);background:var(--c)}
+.mark{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:8px;font-weight:700;font-size:15px;color:#fff;background:var(--mc)}
+.mark.sm{min-width:22px;height:22px;font-size:12.5px;border-radius:6px}
+.gch{display:inline-block;padding:1px 6px;margin:2px 3px 0 0;border-radius:5px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--mc) 16%,transparent);color:var(--mc)}
 
-/* side panels */
+/* drawers */
 .drawer{position:fixed;top:var(--top,50px);bottom:0;width:360px;max-width:100vw;background:var(--surface);border-left:1px solid var(--border);z-index:15;overflow:auto;padding:14px 16px 40px;transform:translateX(105%);transition:transform .2s;right:0}
 .drawer.open{transform:none}
 #stats{left:0;right:auto;border-left:0;border-right:1px solid var(--border);transform:translateX(-105%);width:400px}
 #stats.open{transform:none}
 .drawer h2{font-size:16px;margin:0}
-.drawer h3{font-size:13px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+h3.sec,.drawer h3{font-size:12.5px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .drawer label.f{display:block;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .drawer label.f > *{margin-top:4px;color:var(--text)}
 .dhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.dhead .grow{flex:1}
-.swatches{display:flex;gap:6px;margin-top:6px}
+.swatches{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
 .sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
 .sw.on{border-color:var(--text)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .list{display:flex;flex-direction:column;gap:4px}
 .li{display:flex;gap:6px;align-items:center}
-.li input[type=checkbox]{width:auto}
-.li .x{border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px;padding:0 4px}
-.li .x:hover{color:var(--bad)}
+.x{border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px;padding:0 4px}
+.x:hover{color:var(--bad)}
 .entry{display:grid;grid-template-columns:86px 70px 1fr 20px;gap:6px;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)}
 .entry .n{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow-row{display:grid;grid-template-columns:62px 58px 1fr 46px;gap:6px;align-items:center;font-size:13px;padding:5px 4px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:6px}
+.grow-row:hover{background:var(--surface2)}
+.grow-row .n{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .addrow{display:grid;grid-template-columns:120px 80px 1fr;gap:6px;margin-top:8px}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .tile{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px}
@@ -127,53 +150,146 @@ header .grow{flex:1}
 .heat i.l4{background:var(--ok);border-color:transparent}
 .gl{padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}
 .gl:hover .t{color:var(--accent)}
-.gl .bar i{background:var(--c)}
 
+/* full views */
+.view{position:fixed;left:0;right:0;bottom:0;top:var(--top,50px);overflow:auto;background:var(--bg);display:none}
+.view.on{display:block}
+
+/* grades */
+.gv{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+.tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tiles4 .tile{background:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
+.banner{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.subj{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-top:8px;overflow:hidden}
+.subj-row{display:grid;grid-template-columns:10px minmax(0,1fr) 110px 58px 34px 30px;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+.subj-row:hover{background:var(--surface2)}
+.subj-row .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.subj-row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subj-row .pc{font-weight:600;text-align:right}
+.trend{font-weight:700;text-align:center}
+.subj-body{padding:4px 14px 14px;border-top:1px solid var(--border)}
+.distr{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:8px 0 6px;background:var(--surface2)}
+.distr i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--mc);margin-right:5px}
+.chart svg{width:100%;height:auto;display:block}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+
+/* calendar */
+.cal-wrap{display:flex;height:100%}
+.cal-main{flex:1;min-width:0;overflow:auto;position:relative;background:var(--surface)}
+.cal-side{width:270px;border-left:1px solid var(--border);background:var(--surface);padding:6px 14px 30px;overflow:auto}
+.wk{min-width:720px}
+.wk-top{position:sticky;top:0;z-index:4;background:var(--surface);border-bottom:1px solid var(--border)}
+.wk-head,.wk-all,.wk-grid{display:grid;grid-template-columns:54px repeat(7,minmax(0,1fr))}
+.wk-head .d{padding:6px 4px 4px;text-align:center;cursor:pointer}
+.wk-head .n{font-size:19px;font-weight:600;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%}
+.wk-head .d.today .n{background:var(--accent);color:var(--accent-text)}
+.wk-head .st{font-size:11px;color:var(--ok);height:14px}
+.wk-all{border-top:1px solid var(--border)}
+.wk-all .ad{border-left:1px solid var(--border);padding:3px;min-height:30px;cursor:pointer}
+.wk-all .lbl{font-size:11px;color:var(--muted);padding:5px 4px;text-align:right}
+.hours div{font-size:11px;color:var(--muted);text-align:right;padding-right:6px;transform:translateY(-7px)}
+.day-col{position:relative;border-left:1px solid var(--border);cursor:pointer;background:repeating-linear-gradient(to bottom,transparent 0 43px,var(--border) 43px 44px)}
+.day-col.today{background-color:color-mix(in srgb,var(--accent) 4%,transparent)}
+.ev{position:absolute;border-radius:6px;padding:2px 6px;font-size:12px;background:color-mix(in srgb,var(--c) 22%,var(--surface));border-left:3px solid var(--c);overflow:hidden;cursor:pointer;line-height:1.25;z-index:1}
+.ev:hover{filter:brightness(.97);z-index:2;box-shadow:var(--shadow)}
+.ev.done{opacity:.5}
+.ev.done b{text-decoration:line-through}
+.ev b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-line{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:3;pointer-events:none}
+.now-line::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.chipev{display:flex;gap:4px;align-items:center;font-size:11.5px;padding:2px 5px;border-radius:5px;background:color-mix(in srgb,var(--c) 18%,transparent);border-left:3px solid var(--c);margin-top:2px;cursor:pointer;min-width:0}
+.chipev .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.chipev .tm{color:var(--muted);font-variant-numeric:tabular-nums}
+.chipev.done .tt{text-decoration:line-through;opacity:.6}
+.chipev input{margin:0;width:13px;height:13px;flex:none}
+.mo{display:flex;flex-direction:column;min-height:100%;min-width:600px}
+.mo-head,.mo-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mo-head div{padding:8px;font-size:12px;color:var(--muted);text-align:center;border-bottom:1px solid var(--border)}
+.mo-grid{flex:1;grid-auto-rows:minmax(104px,1fr)}
+.mo-day{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:4px;cursor:pointer;overflow:hidden;min-width:0}
+.mo-day.other{background:var(--surface2)}
+.mo-day.other .mo-n{opacity:.45}
+.mo-n{font-size:12.5px;font-weight:600;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%}
+.mo-day.today .mo-n{background:var(--accent);color:var(--accent-text)}
+.mo-study{font-size:11px;color:var(--ok);margin-top:2px}
+.side-day{font-size:12px;font-weight:600;margin:10px 0 2px}
+
+/* menus & dialogs */
 #menu{position:fixed;z-index:30;display:none;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:5px}
 #menu button{border:0;background:none;text-align:left;padding:7px 12px;border-radius:6px;cursor:pointer}
 #menu button:hover{background:var(--surface2)}
-dialog{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:18px;width:min(360px,92vw);box-shadow:var(--shadow)}
+dialog{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:18px;width:min(380px,94vw);box-shadow:var(--shadow);max-height:92vh}
+dialog.wide{width:min(460px,94vw)}
 dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog h3{margin:0 0 4px}
 dialog label{display:block;margin-top:10px;font-size:12.5px;color:var(--muted)}
-dialog label input{margin-top:4px;color:var(--text)}
-dialog .actions{justify-content:flex-end;margin-top:16px}
+dialog label > input,dialog label > select{margin-top:4px;color:var(--text)}
+dialog label.inline{display:flex;gap:8px;align-items:center;color:var(--text);font-size:13.5px}
+dialog .actions{align-items:center;margin-top:16px}
 .qpresets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:50;transition:.2s;pointer-events:none}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.pal button{display:flex;gap:6px;align-items:center;border:1px solid var(--border);background:var(--surface2);border-radius:8px;padding:5px 7px;cursor:pointer;font-size:12.5px}
+.pal button i{width:14px;height:14px;border-radius:50%;background:var(--p);flex:none}
+.pal button.on{outline:2px solid var(--accent);outline-offset:-1px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:60;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #hint{position:fixed;left:12px;bottom:10px;font-size:12px;color:var(--muted);z-index:5;pointer-events:none}
 #zoomBox{position:fixed;right:12px;bottom:10px;z-index:5;display:flex;gap:4px;align-items:center}
 #zoomBox span{font-size:12px;color:var(--muted);min-width:42px;text-align:center}
-@media (max-width:1000px){ #hint{display:none} }
+body:not(.tab-board) #hint, body:not(.tab-board) #zoomBox{display:none}
+@media (max-width:1100px){ #hint{display:none} .cal-side{display:none} }
 @media (max-width:700px){
   #search{width:120px} header h1{display:none}
   .drawer,#stats{width:100vw}
+  .subj-row{grid-template-columns:10px minmax(0,1fr) 50px 34px 24px}
+  .subj-row .sp{display:none}
+  .pal{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
-<body>
+<body class="tab-board">
 <header id="top">
   <h1>🎯 Доска целей</h1>
-  <button class="btn primary" data-new="goal">＋ Цель</button>
-  <button class="btn" data-new="progress">＋ Прогресс</button>
-  <button class="btn" data-new="note">＋ Заметка</button>
-  <span class="sep"></span>
-  <input id="search" placeholder="Поиск… (Enter)">
-  <div id="timerBox"><span id="timerText"></span><button id="timerStop">■ Стоп</button></div>
+  <div class="seg" id="tabs">
+    <button data-tab="board">Доска</button>
+    <button data-tab="calendar">Календарь</button>
+    <button data-tab="grades">Оценки</button>
+  </div>
+  <div class="ctx" data-ctx="board">
+    <button class="btn primary" id="btnCreate">＋ Создать</button>
+    <input id="search" placeholder="Поиск… (Enter)">
+  </div>
+  <div class="ctx" data-ctx="calendar">
+    <button class="btn sm" id="calPrev" title="Назад">‹</button>
+    <button class="btn sm" id="calToday">Сегодня</button>
+    <button class="btn sm" id="calNext" title="Вперёд">›</button>
+    <b id="calTitle"></b>
+    <div class="seg" id="calMode"><button data-v="week">Неделя</button><button data-v="month">Месяц</button></div>
+    <button class="btn primary" id="calAdd">＋ Событие</button>
+  </div>
+  <div class="ctx" data-ctx="grades">
+    <button class="btn primary" id="grAdd">＋ Оценка</button>
+    <button class="btn" id="grSubj">＋ Предмет</button>
+    <select id="grPeriod"><option value="all">Всё время</option><option value="90">90 дней</option><option value="30">30 дней</option></select>
+  </div>
   <span class="grow"></span>
-  <button class="btn" id="btnStats">📊 Статистика</button>
-  <button class="btn" id="btnExport" title="Сохранить резервную копию">Экспорт</button>
-  <button class="btn" id="btnImport" title="Загрузить из файла">Импорт</button>
-  <button class="btn ghost" id="btnTheme" title="Тема">🌓</button>
-  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  <div id="timerBox"><span id="timerText"></span><button id="timerStop">■ Стоп</button></div>
+  <button class="btn" id="btnStats" title="Статистика">📊</button>
+  <button class="btn" id="btnSettings" title="Настройки">⚙</button>
 </header>
 
-<div id="viewport">
+<div id="viewport" data-bg="dots">
   <div id="world">
     <svg id="links"></svg>
     <div id="cells"></div>
   </div>
 </div>
+<section class="view" id="calView"><div class="cal-wrap"><div class="cal-main" id="calMain"></div><aside class="cal-side" id="calSide"></aside></div></section>
+<section class="view" id="gradesView"></section>
 
 <aside class="drawer" id="editor"></aside>
 <aside class="drawer" id="stats"></aside>
@@ -181,6 +297,7 @@ dialog .actions{justify-content:flex-end;margin-top:16px}
 <div id="menu">
   <button data-mk="goal">🎯 Цель</button>
   <button data-mk="progress">📈 Прогресс</button>
+  <button data-mk="subject">📚 Предмет</button>
   <button data-mk="note">📝 Заметка</button>
 </div>
 
@@ -192,14 +309,97 @@ dialog .actions{justify-content:flex-end;margin-top:16px}
     <div class="qpresets" id="qPresets"></div>
     <label>Дата<input id="qDate" type="date" required></label>
     <label>Заметка<input id="qNote" placeholder="Что сделал(а)?"></label>
-    <div class="actions">
+    <div class="actions"><span class="grow"></span>
       <button class="btn" value="cancel" formnovalidate>Отмена</button>
       <button class="btn primary" value="ok">Сохранить</button>
     </div>
   </form>
 </dialog>
 
-<div id="hint">Двойной клик по полю — новая ячейка · тяните ● справа, чтобы связать · колесо — масштаб · Ctrl+Z — отмена</div>
+<dialog id="gradeDlg">
+  <form method="dialog">
+    <h3 id="gdTitle">Оценка</h3>
+    <label>Предмет<select id="gdSubj"></select></label>
+    <div class="two">
+      <label>Баллы<input id="gdScore" type="number" step="any" min="0" required></label>
+      <label>Из скольки<input id="gdMax" type="number" step="any" min="1" required></label>
+    </div>
+    <div class="qpresets" id="gdMaxPre"></div>
+    <div class="two">
+      <label>Тип<select id="gdKind"></select></label>
+      <label>Дата<input id="gdDate" type="date" required></label>
+    </div>
+    <label>Комментарий<input id="gdNote" placeholder="Что было сложно?"></label>
+    <div style="margin-top:10px" id="gdPreview"></div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="gdDel">Удалить</button><span class="grow"></span>
+      <button class="btn" value="cancel" formnovalidate>Отмена</button>
+      <button class="btn primary" value="ok">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="evDlg">
+  <form method="dialog">
+    <h3 id="evH">Событие</h3>
+    <label>Название<input id="evTitle" required placeholder="Например: Контрольная по алгебре"></label>
+    <div class="two">
+      <label id="evDateL">Дата<input id="evDate" type="date" required></label>
+      <label>Повтор<select id="evRepeat">
+        <option value="none">Не повторять</option><option value="daily">Каждый день</option>
+        <option value="weekdays">По будням</option><option value="weekly">Каждую неделю</option></select></label>
+    </div>
+    <label class="inline"><input type="checkbox" id="evAllDay"> Весь день (задача без времени)</label>
+    <div class="two" id="evTimes">
+      <label>Начало<input id="evStart" type="time"></label>
+      <label>Конец<input id="evEnd" type="time"></label>
+    </div>
+    <label>Связать с<select id="evLink"></select></label>
+    <div class="muted small" id="evLinkHint" style="margin-top:4px"></div>
+    <label>Цвет</label><div class="swatches" id="evColors"></div>
+    <label>Заметка<input id="evNote" placeholder="Кабинет, что взять…"></label>
+    <label class="inline" id="evDoneWrap"><input type="checkbox" id="evDone"> Выполнено</label>
+    <div class="actions">
+      <button type="button" class="btn danger sm" id="evDel">Удалить</button>
+      <button type="button" class="btn danger sm" id="evDelOne">Только этот день</button><span class="grow"></span>
+      <button class="btn" value="cancel" formnovalidate>Отмена</button>
+      <button class="btn primary" value="ok">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="setDlg" class="wide">
+  <form method="dialog">
+    <div class="dhead"><h3>⚙ Настройки</h3><span class="grow"></span><button class="btn sm ghost" value="close">✕</button></div>
+    <label>Тема</label>
+    <div class="seg" id="setTheme"><button type="button" data-v="auto">Авто</button><button type="button" data-v="light">☀ Светлая</button><button type="button" data-v="dark">🌙 Тёмная</button></div>
+    <label>Цвет оформления</label>
+    <div class="pal" id="setPal"></div>
+    <label>Фон доски</label>
+    <div class="seg" id="setBg"><button type="button" data-v="dots">Точки</button><button type="button" data-v="grid">Сетка</button><button type="button" data-v="plain">Чистый</button></div>
+    <label>Оценки: с какого % ставится</label>
+    <div class="three">
+      <label style="margin:0">«5» от<input id="th5" type="number" min="1" max="100"></label>
+      <label style="margin:0">«4» от<input id="th4" type="number" min="1" max="100"></label>
+      <label style="margin:0">«3» от<input id="th3" type="number" min="1" max="100"></label>
+    </div>
+    <label>Таймер<select id="setPomo">
+      <option value="0">Секундомер (сколько занимался)</option>
+      <option value="25">Помодоро — 25 минут</option>
+      <option value="45">45 минут (как урок)</option>
+      <option value="50">50 минут</option></select></label>
+    <label class="inline"><input type="checkbox" id="setRemind"> Напоминать о событиях за 10 минут (пока сайт открыт)</label>
+    <label>Данные</label>
+    <div class="actions" style="margin-top:4px">
+      <button type="button" class="btn" id="btnExport">⬇ Экспорт</button>
+      <button type="button" class="btn" id="btnImport">⬆ Импорт</button>
+    </div>
+    <p class="muted small">Всё хранится в этом браузере. Иногда делай экспорт — это резервная копия.</p>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  </form>
+</dialog>
+
+<div id="hint">Двойной клик по полю — новая ячейка · тяни ● справа, чтобы связать · колесо — масштаб · Ctrl+Z — отмена</div>
 <div id="zoomBox">
   <button class="btn sm" id="zOut">−</button><span id="zLabel">100%</span><button class="btn sm" id="zIn">＋</button>
   <button class="btn sm" id="zFit" title="Показать всё">⤢ Всё</button>
@@ -210,9 +410,18 @@ dialog .actions{justify-content:flex-end;margin-top:16px}
 const $ = s => document.querySelector(s);
 const uid = () => Math.random().toString(36).slice(2, 10);
 const KEY = 'goalboard.v1';
-const UNITS = ['мин', 'ч', 'раз', 'стр', 'км', 'задач', 'слов'];
-const COLORS = ['#4f6bed', '#16a34a', '#f59e0b', '#e11d48', '#8b5cf6', '#0ea5e9', '#64748b'];
-const TYPE_LABEL = { goal: 'Цель', progress: 'Прогресс', note: 'Заметка' };
+const UNITS = ['мин', 'ч', 'раз', 'стр', 'км', 'задач', 'слов', 'балл'];
+const COLORS = ['#4f6bed', '#0ea5e9', '#14b8a6', '#16a34a', '#84cc16', '#ca8a04', '#f59e0b', '#f97316', '#e11d48', '#ec4899', '#a855f7', '#8b5cf6', '#64748b', '#78716c'];
+const PALETTES = [['classic', 'Классика', '#4f6bed'], ['ocean', 'Океан', '#0284c7'], ['mint', 'Мята', '#0d9488'], ['forest', 'Лес', '#16a34a'],
+  ['lime', 'Лайм', '#65a30d'], ['gold', 'Золото', '#ca8a04'], ['sunset', 'Закат', '#ea580c'], ['cherry', 'Вишня', '#e11d48'],
+  ['pink', 'Розовый', '#db2777'], ['grape', 'Виноград', '#9333ea'], ['lavender', 'Лаванда', '#7c3aed'], ['graphite', 'Графит', '#475569']];
+const KINDS = ['Урок', 'СОР', 'СОЧ', 'Тест', 'Д/З', 'Другое'];
+const TYPE_LABEL = { goal: 'Цель', progress: 'Прогресс', subject: 'Предмет', note: 'Заметка' };
+const MARK_C = { 5: '#16a34a', 4: '#0ea5e9', 3: '#f59e0b', 2: '#e11d48' };
+const DOW = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const DEF_SETTINGS = { theme: 'auto', palette: 'classic', bg: 'dots', th5: 85, th4: 65, th3: 40, pomodoro: 0, remind: false, gradePeriod: 'all' };
+const SCORE_RE = /^\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)\s*(.*)$/;
+const H = 44; // px per hour in week view
 const isTime = u => u === 'мин' || u === 'ч';
 
 /* ---------- utils ---------- */
@@ -221,18 +430,24 @@ const ymd = d => d.getFullYear() + '-' + z2(d.getMonth() + 1) + '-' + z2(d.getDa
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const today = () => ymd(new Date());
+const dowIdx = d => (parseYmd(d).getDay() + 6) % 7;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => (Math.round(n * 10) / 10).toLocaleString('ru-RU');
+const fmt2 = n => (Math.round(n * 100) / 100).toLocaleString('ru-RU');
+const pctS = p => Math.round(p * 100) + '%';
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmtMin = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} ч ${r} мин` : `${h} ч`) : `${r} мин`; };
 const toMin = (a, u) => u === 'ч' ? a * 60 : a;
+const hmToMin = s => { const [h, m] = (s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const minToHM = m => z2(Math.floor(m / 60)) + ':' + z2(m % 60);
 function conv(a, from, to) {
   if (from === to) return a;
   if (from === 'мин' && to === 'ч') return a / 60;
   if (from === 'ч' && to === 'мин') return a * 60;
   return a;
 }
-function dateRu(s) { const d = parseYmd(s); return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }); }
+function dateRu(s) { return parseYmd(s).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }); }
 
 /* ---------- state ---------- */
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.cells)) return s; } catch (e) {} return null; }
@@ -240,17 +455,35 @@ function demo() {
   const t = new Date();
   const g = { id: uid(), type: 'goal', x: 60, y: 90, title: 'Английский до B2', text: 'Свободно говорить к лету', color: COLORS[0],
     target: 100, unit: 'ч', deadline: ymd(addDays(t, 120)),
-    checklist: [{ id: uid(), t: 'Пройти грамматику', done: false }, { id: uid(), t: 'Прочитать 3 книги', done: true }, { id: uid(), t: 'Сдать пробный тест', done: false }] };
+    checklist: [{ id: uid(), t: 'Пройти грамматику', done: false }, { id: uid(), t: 'Прочитать 3 книги', done: true }] };
   const entries = [];
   for (let i = 1; i < 16; i++) { if (i % 4 === 0) continue; entries.push({ id: uid(), date: ymd(addDays(t, -i)), amount: [30, 45, 60, 40][i % 4], note: '' }); }
-  const p = { id: uid(), type: 'progress', x: 400, y: 60, title: 'Занятия английским', color: COLORS[1], unit: 'мин', entries };
-  const n = { id: uid(), type: 'note', x: 400, y: 330, title: 'Как пользоваться', color: COLORS[2],
-    text: '• Цель — что хочешь достичь, с планом и сроком\n• Прогресс — сюда записываешь занятия\n• Свяжи их: тяни за ● справа на другую ячейку\n• ▶ Таймер сам запишет время' };
-  return { cells: [g, p, n], links: [{ id: uid(), from: p.id, to: g.id }, { id: uid(), from: n.id, to: g.id }], view: { x: 30, y: 20, z: 1 }, timer: null };
+  const p = { id: uid(), type: 'progress', x: 400, y: 60, title: 'Занятия английским', color: COLORS[3], unit: 'мин', entries };
+  const gpa = { id: uid(), type: 'goal', x: 60, y: 420, title: 'Средний балл 4.5', text: '', color: COLORS[11], target: 4.5, unit: 'балл', deadline: '', checklist: [] };
+  const sub = { id: uid(), type: 'subject', x: 400, y: 360, title: 'Математика', color: COLORS[1], text: '',
+    grades: [[8, 10, 'Урок', -20], [13, 15, 'СОР', -14], [7, 10, 'Урок', -8], [17, 20, 'СОР', -3]].map(([s, m, k, d]) => ({ id: uid(), score: s, max: m, kind: k, date: ymd(addDays(t, d)), note: '' })) };
+  const n = { id: uid(), type: 'note', x: 720, y: 60, title: 'Как пользоваться', color: COLORS[6],
+    text: '• Цель — что хочешь достичь\n• Прогресс — сюда записываешь занятия\n• Предмет — оценки по предмету\n• Свяжи их: тяни за ● справа\n• Вкладки сверху: Календарь и Оценки' };
+  const tue = ymd(addDays(t, ((1 - ((t.getDay() + 6) % 7)) + 7) % 7));
+  return {
+    cells: [g, p, gpa, sub, n],
+    links: [{ id: uid(), from: p.id, to: g.id }, { id: uid(), from: sub.id, to: gpa.id }],
+    events: [
+      { id: uid(), title: 'Английский', date: tue, allDay: false, start: '16:00', end: '17:00', repeat: 'weekly', color: '', linkId: p.id, note: '', done: [], skip: [], logged: {} },
+      { id: uid(), title: 'Сдать доклад', date: ymd(addDays(t, 2)), allDay: true, start: '', end: '', repeat: 'none', color: '#f97316', linkId: '', note: '', done: [], skip: [], logged: {} }],
+    view: { x: 30, y: 20, z: 1 }, timer: null
+  };
 }
-let S = load() || demo();
-S.view ||= { x: 0, y: 0, z: 1 };
-S.links ||= [];
+function normalize(s) {
+  s.view ||= { x: 0, y: 0, z: 1 };
+  s.links ||= []; s.events ||= []; s.cells ||= [];
+  s.settings = { ...DEF_SETTINGS, ...(s.settings || {}) };
+  s.ui = { tab: 'board', calMode: 'week', calDate: today(), openSubj: null, chartSubj: null, ...(s.ui || {}) };
+  s.cells.forEach(c => { if (c.type === 'subject') c.grades ||= []; if (c.type === 'progress') c.entries ||= []; });
+  return s;
+}
+let S = normalize(load() || demo());
+try { const old = localStorage.getItem('goalboard.theme'); if (old && S.settings.theme === 'auto') S.settings.theme = old; localStorage.removeItem('goalboard.theme'); } catch (e) {}
 let selected = null;
 const hist = [];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -259,7 +492,9 @@ function pushHist(snap) { hist.push(snap); if (hist.length > 80) hist.shift(); }
 function mutate(fn) { pushHist(JSON.stringify(S)); fn(); save(); render(); }
 function undo() {
   const s = hist.pop(); if (!s) return toast('Нечего отменять');
-  S = JSON.parse(s); save(); render(); if (selected && !cell(selected)) select(null); else openEditor(selected); toast('Отменено');
+  const ui = S.ui, settings = S.settings;
+  S = normalize(JSON.parse(s)); S.ui = ui; S.settings = settings;
+  save(); render(); if (selected && !cell(selected)) select(null); else openEditor(selected); toast('Отменено');
 }
 
 /* ---------- model helpers ---------- */
@@ -268,14 +503,48 @@ const neighbors = id => S.links.filter(l => l.from === id || l.to === id).map(l 
 const linkExists = (a, b) => S.links.some(l => (l.from === a && l.to === b) || (l.from === b && l.to === a));
 const sumEntries = p => (p.entries || []).reduce((s, e) => s + (+e.amount || 0), 0);
 const sumDay = (p, d) => (p.entries || []).filter(e => e.date === d).reduce((s, e) => s + (+e.amount || 0), 0);
+const studyMin = d => S.cells.filter(c => c.type === 'progress' && isTime(c.unit)).reduce((s, p) => s + toMin(sumDay(p, d), p.unit), 0);
 function streak(dates) {
   const set = new Set(dates); let d = new Date();
   if (!set.has(ymd(d))) d = addDays(d, -1);
   let n = 0; while (set.has(ymd(d))) { n++; d = addDays(d, -1); } return n;
 }
+
+/* grades */
+const gp = g => g.max > 0 ? g.score / g.max : 0;
+function markOf(p) { const s = S.settings; p *= 100; return p >= s.th5 ? 5 : p >= s.th4 ? 4 : p >= s.th3 ? 3 : 2; }
+function periodFrom() { const p = S.settings.gradePeriod; return p === '30' ? ymd(addDays(new Date(), -29)) : p === '90' ? ymd(addDays(new Date(), -89)) : ''; }
+function subjStats(c, from = '') {
+  const gs = (c.grades || []).filter(g => !from || g.date >= from).sort((a, b) => a.date.localeCompare(b.date));
+  if (!gs.length) return { gs, n: 0, avg: null, mark: null, trend: 0, need5: null, nextGap: null };
+  const ps = gs.map(gp), avg = mean(ps);
+  const last = ps.slice(-3), prev = ps.slice(-6, -3);
+  const trend = prev.length ? mean(last) - mean(prev) : 0;
+  const t5 = S.settings.th5 / 100;
+  const need5 = avg < t5 ? t5 * (ps.length + 1) - avg * ps.length : null;
+  const mark = markOf(avg);
+  const nextTh = mark === 4 ? S.settings.th5 : mark === 3 ? S.settings.th4 : mark === 2 ? S.settings.th3 : null;
+  return { gs, n: gs.length, avg, mark, trend, need5, nextGap: nextTh ? nextTh / 100 - avg : null };
+}
+function overall(from) {
+  const subs = S.cells.filter(c => c.type === 'subject').map(c => ({ c, st: subjStats(c, from) }));
+  const withG = subs.filter(x => x.st.n);
+  return { subs, withG, gpa: mean(withG.map(x => x.st.mark)), avgPct: mean(withG.map(x => x.st.avg)), count: withG.reduce((s, x) => s + x.st.n, 0) };
+}
+function needText(st) {
+  if (st.need5 == null) return '<span style="color:var(--ok)">Держишь «5» ✓</span>';
+  if (st.need5 <= 1) return `Для «5»: следующую работу на <b>${Math.ceil(st.need5 * 100)}%+</b>`;
+  return 'До «5» нужно несколько хороших работ подряд';
+}
+
 function goalStats(g) {
-  const progs = neighbors(g.id).filter(c => c.type === 'progress');
-  const done = progs.reduce((s, p) => s + conv(sumEntries(p), p.unit, g.unit), 0);
+  const nb = neighbors(g.id);
+  const progs = nb.filter(c => c.type === 'progress');
+  const subs = nb.filter(c => c.type === 'subject');
+  const gradeMode = g.unit === 'балл';
+  let done;
+  if (gradeMode) done = mean(subs.map(s => subjStats(s)).filter(x => x.n).map(x => x.mark)) || 0;
+  else done = progs.reduce((s, p) => s + conv(sumEntries(p), p.unit, g.unit), 0);
   const cl = g.checklist || [];
   const clPct = cl.length ? cl.filter(x => x.done).length / cl.length : null;
   const tPct = g.target > 0 ? Math.min(1, done / g.target) : null;
@@ -284,31 +553,105 @@ function goalStats(g) {
   let daysLeft = null, perDay = 0;
   if (g.deadline) {
     daysLeft = Math.round((parseYmd(g.deadline) - parseYmd(today())) / 864e5);
-    if (g.target > 0 && daysLeft > 0) perDay = Math.max(0, (g.target - done) / daysLeft);
+    if (!gradeMode && g.target > 0 && daysLeft > 0) perDay = Math.max(0, (g.target - done) / daysLeft);
   }
   const sk = streak(progs.flatMap(p => (p.entries || []).map(e => e.date)));
-  // pace: last 14 days average
   const from = ymd(addDays(new Date(), -13));
   const recent = progs.reduce((s, p) => s + (p.entries || []).filter(e => e.date >= from).reduce((a, e) => a + conv(+e.amount || 0, p.unit, g.unit), 0), 0) / 14;
-  return { done, pct, progs, daysLeft, perDay, streak: sk, recent };
+  return { done, pct, progs, subs, gradeMode, daysLeft, perDay, streak: sk, recent };
 }
+
+/* events */
+function occursOn(ev, d) {
+  if ((ev.skip || []).includes(d) || d < ev.date) return false;
+  switch (ev.repeat) {
+    case 'daily': return true;
+    case 'weekdays': return dowIdx(d) < 5;
+    case 'weekly': return dowIdx(d) === dowIdx(ev.date);
+    default: return d === ev.date;
+  }
+}
+const evColor = ev => ev.color || cell(ev.linkId)?.color || 'var(--accent)';
+function dayItems(d) {
+  const out = [];
+  for (const ev of S.events) if (occursOn(ev, d)) out.push({ k: 'ev', ev, d, done: (ev.done || []).includes(d), s: ev.allDay ? -1 : hmToMin(ev.start) });
+  for (const c of S.cells) {
+    if (c.type === 'goal' && c.deadline === d) out.push({ k: 'dl', c, s: -3 });
+    if (c.type === 'subject') for (const g of c.grades || []) if (g.date === d) out.push({ k: 'gr', c, g, s: -2 });
+  }
+  return out.sort((a, b) => a.s - b.s);
+}
+function setDone(ev, date, val) {
+  ev.done ||= []; ev.logged ||= {};
+  const has = ev.done.includes(date);
+  if (val && !has) {
+    ev.done.push(date);
+    const p = cell(ev.linkId);
+    if (p?.type === 'progress' && !ev.allDay) {
+      const m = hmToMin(ev.end) - hmToMin(ev.start);
+      if (m > 0) {
+        const id = uid();
+        p.entries.push({ id, date, amount: p.unit === 'ч' ? Math.round(m / 60 * 100) / 100 : isTime(p.unit) ? m : 1, note: '📅 ' + ev.title });
+        ev.logged[date] = id;
+      }
+    }
+  } else if (!val && has) {
+    ev.done = ev.done.filter(x => x !== date);
+    const eid = ev.logged[date];
+    if (eid) { const p = cell(ev.linkId); if (p) p.entries = p.entries.filter(e => e.id !== eid); delete ev.logged[date]; }
+  }
+}
+
+/* ---------- tabs ---------- */
+function setTab(t) {
+  S.ui.tab = t; save();
+  if (t !== 'board') { select(null); hideMenu(); }
+  calScrolled = false;
+  render(); layout();
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 
 /* ---------- rendering ---------- */
 const vp = $('#viewport'), world = $('#world'), cellsEl = $('#cells'), svg = $('#links');
+function render() {
+  const t = S.ui.tab;
+  document.body.className = 'tab-' + t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.ctx').forEach(c => c.classList.toggle('on', c.dataset.ctx === t));
+  vp.style.display = t === 'board' ? '' : 'none';
+  $('#calView').classList.toggle('on', t === 'calendar');
+  $('#gradesView').classList.toggle('on', t === 'grades');
+  if (t === 'board') renderBoard();
+  if (t === 'calendar') renderCalendar();
+  if (t === 'grades') renderGrades();
+  renderTimer();
+  if ($('#stats').classList.contains('open')) renderStats();
+}
+function renderBoard() { cellsEl.innerHTML = S.cells.map(cellHTML).join(''); applyView(); drawLinks(); applySearch(); }
+
+function gradeChip(g) { const m = markOf(gp(g)); return `<span class="gch" style="--mc:${MARK_C[m]}" title="${dateRu(g.date)} · ${esc(g.kind || '')}${g.note ? ' · ' + esc(g.note) : ''}">${fmt(g.score)}/${fmt(g.max)}</span>`; }
 function cellHTML(c) {
   let body = '';
-  if (c.type === 'goal') {
+  if (c.collapsed) {
+    let s = '';
+    if (c.type === 'goal') { const st = goalStats(c); s = `<b style="color:var(--text)">${Math.round(st.pct * 100)}%</b>${st.gradeMode && st.subs.length ? ` · балл ${fmt2(st.done)}` : ''}`; }
+    else if (c.type === 'progress') s = `всего ${fmt(sumEntries(c))} ${esc(c.unit)} · сегодня ${fmt(sumDay(c, today()))}`;
+    else if (c.type === 'subject') { const st = subjStats(c); s = st.n ? `<span class="mark sm" style="--mc:${MARK_C[st.mark]}">${st.mark}</span> ${pctS(st.avg)} · ${st.n} оц.` : 'оценок нет'; }
+    else s = esc((c.text || '').split('\n')[0]).slice(0, 60);
+    body = `<div class="summary">${s}</div>`;
+  } else if (c.type === 'goal') {
     const st = goalStats(c);
     if (c.text) body += `<div class="desc">${esc(c.text)}</div>`;
+    const doneTxt = c.target > 0 ? (st.gradeMode ? `балл ${fmt2(st.done)} / ${fmt2(c.target)}` : `${fmt(st.done)} / ${fmt(c.target)} ${esc(c.unit)}`) : '';
     body += `<div class="bar"><i style="width:${(st.pct * 100).toFixed(1)}%"></i></div>
-      <div class="row"><b>${Math.round(st.pct * 100)}%</b><span class="muted small">${c.target > 0 ? `${fmt(st.done)} / ${fmt(c.target)} ${esc(c.unit)}` : ''}</span></div>`;
+      <div class="row"><b>${Math.round(st.pct * 100)}%</b><span class="muted small">${doneTxt}</span></div>`;
     if (st.daysLeft != null && st.pct < 1) {
       const cls = st.daysLeft < 0 ? 'bad' : st.daysLeft <= 7 ? 'warn' : '';
       const txt = st.daysLeft < 0 ? `Срок прошёл ${-st.daysLeft} дн. назад` : st.daysLeft === 0 ? 'Срок — сегодня' : `Осталось ${st.daysLeft} дн.`;
       body += `<div class="chip ${cls}">${txt}${st.perDay > 0 ? ` · нужно ~${fmt(st.perDay)} ${esc(c.unit)}/день` : ''}</div>`;
       if (st.perDay > 0 && st.progs.length) {
         const behind = st.recent < st.perDay * 0.9;
-        body += `<div class="small ${behind ? '' : 'muted'}" style="color:${behind ? 'var(--warn)' : ''}">${behind ? '⚠ Темп ниже нужного' : '✓ Идёшь в темпе'}: ${fmt(st.recent)} ${esc(c.unit)}/день за 2 недели</div>`;
+        body += `<div class="small" style="color:${behind ? 'var(--warn)' : 'var(--muted)'}">${behind ? '⚠ Темп ниже нужного' : '✓ Идёшь в темпе'}: ${fmt(st.recent)} ${esc(c.unit)}/день за 2 недели</div>`;
       }
     }
     const cl = c.checklist || [];
@@ -318,7 +661,8 @@ function cellHTML(c) {
         (cl.length > 5 ? `<div class="muted small">+ ещё ${cl.length - 5}</div>` : '') + '</div>';
     }
     if (st.streak) body += `<div class="muted small" style="margin-top:4px">🔥 ${st.streak} дн. подряд</div>`;
-    if (!st.progs.length && !(c.target > 0) && !cl.length) body += `<div class="muted small">Добавь план, срок или свяжи с прогрессом →</div>`;
+    if (st.subs.length && !st.gradeMode) body += `<div class="muted small">Поставь единицу «балл», чтобы считать средний балл предметов</div>`;
+    if (!st.progs.length && !st.subs.length && !(c.target > 0) && !cl.length) body += `<div class="muted small">Добавь план, срок или свяжи с прогрессом →</div>`;
     if (st.pct >= 1) body += '<div class="done-badge">✓ Цель достигнута!</div>';
   } else if (c.type === 'progress') {
     const u = esc(c.unit), t = today();
@@ -331,17 +675,22 @@ function cellHTML(c) {
       <div class="spark" title="Последние 14 дней">${days.map(([d, v]) => `<i class="${v ? '' : 'zero'} ${d === t ? 'today' : ''}" style="height:${v ? Math.max(8, v / max * 100) : 6}%" title="${dateRu(d)}: ${fmt(v)} ${u}"></i>`).join('')}</div>
       <div class="row small muted"><span>${sk ? `🔥 ${sk} дн. подряд` : 'Серия: 0 дн.'}</span><span>${(c.entries || []).length} записей</span></div>
       <div class="actions"><button class="btn sm primary" data-act="quick">＋ Записать</button>${isTime(c.unit) ? `<button class="btn sm" data-act="timer">${running ? '■ Стоп' : '▶ Таймер'}</button>` : ''}</div>`;
+  } else if (c.type === 'subject') {
+    const st = subjStats(c);
+    if (st.n) {
+      const tr = st.trend > 0.02 ? '<span style="color:var(--ok)">↑ лучше</span>' : st.trend < -0.02 ? '<span style="color:var(--bad)">↓ хуже</span>' : '';
+      body += `<div class="row" style="justify-content:flex-start;gap:10px"><span class="mark" style="--mc:${MARK_C[st.mark]}">${st.mark}</span>
+        <div><b>${pctS(st.avg)}</b> <span class="muted small">средний · ${st.n} оц.</span><div class="small">${tr}</div></div></div>
+        <div style="margin-top:6px">${st.gs.slice(-8).map(gradeChip).join('')}</div>
+        <div class="small muted" style="margin-top:6px">${needText(st)}</div>`;
+    } else body += `<div class="muted small">Оценок пока нет</div>`;
+    body += `<div class="actions"><button class="btn sm primary" data-act="grade">＋ Оценка</button></div>`;
   } else {
     body = `<div class="note-text">${esc(c.text) || '<span class="muted">Пустая заметка</span>'}</div>`;
   }
-  return `<div class="cell t-${c.type} ${selected === c.id ? 'sel' : ''}" data-id="${c.id}" style="left:${c.x}px;top:${c.y}px;--c:${c.color}">
-    <div class="head"><span class="badge">${TYPE_LABEL[c.type]}</span><span class="title">${esc(c.title) || 'Без названия'}</span></div>${body}
+  return `<div class="cell t-${c.type} ${selected === c.id ? 'sel' : ''} ${c.collapsed ? 'collapsed' : ''}" data-id="${c.id}" style="left:${c.x}px;top:${c.y}px;--c:${c.color}">
+    <div class="head"><span class="badge">${TYPE_LABEL[c.type]}</span><span class="title">${esc(c.title) || 'Без названия'}</span><button class="fold" data-act="fold" title="${c.collapsed ? 'Развернуть' : 'Свернуть'}">${c.collapsed ? '▸' : '▾'}</button></div>${body}
     <div class="port" title="Потяни на другую ячейку, чтобы связать"></div></div>`;
-}
-function render() {
-  cellsEl.innerHTML = S.cells.map(cellHTML).join('');
-  applyView(); drawLinks(); renderTimer(); applySearch();
-  if ($('#stats').classList.contains('open')) renderStats();
 }
 function applyView() {
   const v = S.view;
@@ -356,7 +705,7 @@ function pathBetween(a, b) {
   const acx = a.x + a.w / 2, bcx = b.x + b.w / 2; let x1, x2;
   const gapX = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w));
   const gapY = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h));
-  if (gapX < 20 && gapY > 0) { // stacked vertically
+  if (gapX < 20 && gapY > 0) {
     const down = b.y > a.y, y1 = down ? a.y + a.h : a.y, y2 = down ? b.y : b.y + b.h;
     const dy = Math.max(30, Math.abs(y2 - y1) / 2) * (down ? 1 : -1);
     return `M${acx},${y1} C${acx},${y1 + dy} ${bcx},${y2 - dy} ${bcx},${y2}`;
@@ -377,17 +726,20 @@ function drawLinks() {
 }
 
 /* ---------- create / select ---------- */
-function addCell(type, x, y, extra = {}) {
-  const base = { id: uid(), type, x: Math.round(x), y: Math.round(y), title: '', color: COLORS[type === 'goal' ? 0 : type === 'progress' ? 1 : 2] };
+function addCell(type, x, y, extra = {}, opts = {}) {
+  const nth = S.cells.filter(c => c.type === type).length;
+  const base = { id: uid(), type, x: Math.round(x), y: Math.round(y), title: '',
+    color: type === 'subject' ? COLORS[nth % COLORS.length] : COLORS[{ goal: 0, progress: 3, note: 6 }[type]] };
   if (type === 'goal') Object.assign(base, { text: '', target: 0, unit: 'ч', deadline: '', checklist: [] });
   if (type === 'progress') Object.assign(base, { unit: 'мин', entries: [] });
+  if (type === 'subject') Object.assign(base, { text: '', grades: [] });
   if (type === 'note') Object.assign(base, { text: '' });
   Object.assign(base, extra);
   mutate(() => S.cells.push(base));
-  select(base.id, true);
+  if (opts.select !== false) select(base.id, true);
   return base;
 }
-function viewCenter() { const r = vp.getBoundingClientRect(); return { x: (r.width / 2 - S.view.x) / S.view.z - 125, y: (r.height / 2 - S.view.y) / S.view.z - 60 }; }
+function viewCenter() { const r = vp.getBoundingClientRect(); const w = r.width || innerWidth, h = r.height || innerHeight; return { x: (w / 2 - S.view.x) / S.view.z - 125, y: (h / 2 - S.view.y) / S.view.z - 60 }; }
 function select(id, focusTitle) {
   selected = id;
   cellsEl.querySelectorAll('.cell').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
@@ -400,49 +752,82 @@ function deleteCell(id) {
   mutate(() => {
     S.cells = S.cells.filter(x => x.id !== id);
     S.links = S.links.filter(l => l.from !== id && l.to !== id);
+    S.events.forEach(ev => { if (ev.linkId === id) ev.linkId = ''; });
     if (S.timer && S.timer.cellId === id) S.timer = null;
   });
   select(null); toast('Удалено · Ctrl+Z — вернуть');
+}
+function goToCell(id) {
+  const c = cell(id); if (!c) return;
+  if (S.ui.tab !== 'board') setTab('board');
+  centerOn(c); select(c.id);
+}
+function newSubject() {
+  const name = prompt('Название предмета:'); if (!name || !name.trim()) return null;
+  const p = viewCenter(); const off = (S.cells.length % 6) * 26;
+  const c = addCell('subject', p.x + off, p.y + off, { title: name.trim() }, { select: S.ui.tab === 'board' });
+  const gpaGoals = S.cells.filter(g => g.type === 'goal' && g.unit === 'балл');
+  if (gpaGoals.length === 1) mutate(() => S.links.push({ id: uid(), from: c.id, to: gpaGoals[0].id }));
+  toast(`Предмет «${c.title}» создан`);
+  return c;
 }
 
 /* ---------- editor ---------- */
 const ed = $('#editor');
 function opts(list, v) { return list.map(u => `<option ${u === v ? 'selected' : ''}>${esc(u)}</option>`).join(''); }
+function gradeListHTML(c) {
+  const gs = [...(c.grades || [])].sort((a, b) => b.date.localeCompare(a.date));
+  if (!gs.length) return '<div class="muted small">Пока нет оценок</div>';
+  return gs.map(g => { const m = markOf(gp(g)); return `<div class="grow-row" data-grade="${g.id}" data-subj="${c.id}" title="Нажми, чтобы изменить">
+    <span>${dateRu(g.date)}</span><b>${fmt(g.score)}/${fmt(g.max)}</b><span class="n">${esc(g.kind || '')}${g.note ? ' · ' + esc(g.note) : ''}</span>
+    <span class="gch" style="--mc:${MARK_C[m]};text-align:center">${pctS(gp(g))}</span></div>`; }).join('');
+}
 function openEditor(id) {
   const c = cell(id);
   if (!c) { ed.classList.remove('open'); return; }
+  const custom = !COLORS.includes(c.color);
   let h = `<div class="dhead"><span class="badge" style="--c:${c.color}">${TYPE_LABEL[c.type]}</span><span class="grow"></span>
     <button class="btn sm" data-act="dup" title="Дублировать">⧉</button>
     <button class="btn sm danger" data-act="delete">Удалить</button>
     <button class="btn sm ghost" data-act="close" title="Закрыть">✕</button></div>
-    <label class="f">Название<input data-f="title" value="${esc(c.title)}" placeholder="${c.type === 'goal' ? 'Например: Пробежать 10 км' : c.type === 'progress' ? 'Например: Пробежки' : 'Заголовок'}"></label>
-    <label class="f">Цвет</label><div class="swatches">${COLORS.map(k => `<button class="sw ${k === c.color ? 'on' : ''}" style="background:${k}" data-color="${k}"></button>`).join('')}</div>`;
+    <label class="f">Название<input data-f="title" value="${esc(c.title)}" placeholder="${{ goal: 'Например: Пробежать 10 км', progress: 'Например: Пробежки', subject: 'Например: Алгебра', note: 'Заголовок' }[c.type]}"></label>
+    <label class="f">Цвет</label><div class="swatches">${COLORS.map(k => `<button class="sw ${k === c.color ? 'on' : ''}" style="background:${k}" data-color="${k}"></button>`).join('')}
+    <input type="color" data-f="color" value="${/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#4f6bed'}" title="Свой цвет" style="${custom ? 'border-color:var(--text)' : ''}"></div>`;
   if (c.type === 'goal') {
     const st = goalStats(c);
     h += `<label class="f">Описание / зачем мне это<textarea data-f="text" placeholder="Почему это важно?">${esc(c.text)}</textarea></label>
       <div class="two"><label class="f">Цель (кол-во)<input data-f="target" type="number" min="0" step="any" value="${c.target || ''}" placeholder="0 = без числа"></label>
       <label class="f">Единица<select data-f="unit">${opts(UNITS, c.unit)}</select></label></div>
+      ${c.unit === 'балл' ? '<div class="muted small" style="margin-top:4px">Средний балл считается по связанным предметам</div>' : ''}
       <label class="f">Срок<input data-f="deadline" type="date" value="${esc(c.deadline)}"></label>
-      <div class="muted small" style="margin-top:8px">Выполнено: <b>${Math.round(st.pct * 100)}%</b>${c.target > 0 ? ` · ${fmt(st.done)} из ${fmt(c.target)} ${esc(c.unit)}` : ''}</div>
+      <div class="muted small" style="margin-top:8px">Выполнено: <b>${Math.round(st.pct * 100)}%</b>${c.target > 0 ? ` · ${st.gradeMode ? fmt2(st.done) : fmt(st.done)} из ${fmt2(c.target)} ${esc(c.unit)}` : ''}</div>
       <h3>План / шаги</h3><div class="list">${(c.checklist || []).map(it => `<div class="li"><input type="checkbox" data-chk="${it.id}" ${it.done ? 'checked' : ''}><input data-chk-text="${it.id}" value="${esc(it.t)}"><button class="x" data-act="chk-del" data-id="${it.id}">×</button></div>`).join('')}</div>
       <div class="li" style="margin-top:6px"><input id="chkNew" placeholder="Новый шаг и Enter"><button class="btn sm" data-act="chk-add">＋</button></div>`;
   }
   if (c.type === 'progress') {
     const list = [...(c.entries || [])].sort((a, b) => b.date.localeCompare(a.date));
-    h += `<label class="f">Единица<select data-f="unit">${opts(UNITS, c.unit)}</select></label>
+    h += `<label class="f">Единица<select data-f="unit">${opts(UNITS.filter(u => u !== 'балл'), c.unit)}</select></label>
       <h3>Добавить запись</h3>
       <div class="addrow"><input type="date" id="eDate" value="${today()}"><input type="number" id="eAmt" min="0" step="any" placeholder="${esc(c.unit)}"><input id="eNote" placeholder="Заметка"></div>
       <button class="btn primary sm" style="margin-top:6px" data-act="entry-add">＋ Добавить</button>
       <h3>История (${list.length})</h3>
-      <div>${list.length ? list.map(e => `<div class="entry"><span>${dateRu(e.date)}</span><b>${fmt(+e.amount)} ${esc(c.unit)}</b><span class="n" title="${esc(e.note)}">${esc(e.note)}</span><button class="x" style="border:0;background:none;cursor:pointer;color:var(--muted)" data-act="entry-del" data-id="${e.id}">×</button></div>`).join('') : '<div class="muted small">Пока нет записей</div>'}</div>`;
+      <div>${list.length ? list.map(e => `<div class="entry"><span>${dateRu(e.date)}</span><b>${fmt(+e.amount)} ${esc(c.unit)}</b><span class="n" title="${esc(e.note)}">${esc(e.note)}</span><button class="x" data-act="entry-del" data-id="${e.id}">×</button></div>`).join('') : '<div class="muted small">Пока нет записей</div>'}</div>`;
+  }
+  if (c.type === 'subject') {
+    const st = subjStats(c);
+    h += `<div class="muted small" style="margin-top:10px">${st.n ? `Средний: <b>${pctS(st.avg)}</b> · оценка <b>${st.mark}</b> · ${st.n} оц.<br>${needText(st)}` : 'Оценок пока нет'}</div>
+      <button class="btn primary sm" style="margin-top:8px" data-act="grade">＋ Оценка</button>
+      <h3>Оценки (${(c.grades || []).length})</h3>${gradeListHTML(c)}
+      <label class="f">Заметки о предмете<textarea data-f="text" placeholder="Учитель, темы, что повторить…">${esc(c.text)}</textarea></label>`;
   }
   if (c.type === 'note') {
-    h += `<label class="f">Текст<textarea data-f="text" rows="10" placeholder="Мысли, идеи, ссылки…">${esc(c.text)}</textarea></label>`;
+    h += `<label class="f">Текст<textarea data-f="text" rows="10" placeholder="Мысли, идеи, ссылки…">${esc(c.text)}</textarea></label>
+      <button class="btn sm" style="margin-top:8px" data-act="to-subject">📚 Сделать предметом</button>`;
   }
   const nb = neighbors(c.id);
   h += `<h3>Связи (${nb.length})</h3><div class="list">${nb.map(n => `<div class="li"><span class="badge" style="--c:${n.color}">${TYPE_LABEL[n.type]}</span><a href="#" data-act="goto" data-id="${n.id}" style="flex:1;color:inherit">${esc(n.title) || 'Без названия'}</a><button class="x" data-act="unlink" data-id="${n.id}" title="Убрать связь">×</button></div>`).join('') || '<div class="muted small">Потяни за ● справа у ячейки на другую ячейку</div>'}</div>`;
-  if (c.type === 'goal') h += `<button class="btn sm" style="margin-top:8px" data-act="add-progress">＋ Создать связанный прогресс</button>`;
-  if (c.type === 'progress') h += `<button class="btn sm" style="margin-top:8px" data-act="add-goal">＋ Создать связанную цель</button>`;
+  if (c.type === 'goal') h += `<div class="actions"><button class="btn sm" data-act="add-progress">＋ Связанный прогресс</button></div>`;
+  if (c.type === 'progress') h += `<div class="actions"><button class="btn sm" data-act="add-goal">＋ Связанная цель</button></div>`;
   ed.innerHTML = h; ed.classList.add('open');
 }
 let editSnap = true;
@@ -450,19 +835,16 @@ ed.addEventListener('focusin', () => editSnap = true);
 ed.addEventListener('input', e => {
   const c = cell(selected); if (!c) return;
   const t = e.target;
+  if (!t.dataset.f && !t.dataset.chkText) return;
   if (editSnap) { pushHist(JSON.stringify(S)); editSnap = false; }
-  if (t.dataset.f) {
-    let v = t.value; if (t.type === 'number') v = +v || 0;
-    c[t.dataset.f] = v;
-  } else if (t.dataset.chkText) {
-    const it = c.checklist.find(x => x.id === t.dataset.chkText); if (it) it.t = t.value;
-  } else return;
-  save(); render();
+  if (t.dataset.f) { let v = t.value; if (t.type === 'number') v = +v || 0; c[t.dataset.f] = v; }
+  else { const it = c.checklist.find(x => x.id === t.dataset.chkText); if (it) it.t = t.value; }
+  save(); renderBoard();
 });
 ed.addEventListener('change', e => {
   const c = cell(selected); if (!c) return; const t = e.target;
   if (t.dataset.chk) { mutate(() => { const it = c.checklist.find(x => x.id === t.dataset.chk); if (it) it.done = t.checked; }); openEditor(c.id); }
-  else if (t.tagName === 'SELECT' || t.type === 'date') openEditor(c.id);
+  else if (t.tagName === 'SELECT' || t.type === 'date' || t.type === 'color') openEditor(c.id);
 });
 ed.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'chkNew') { e.preventDefault(); ed.querySelector('[data-act=chk-add]').click(); }
@@ -470,20 +852,22 @@ ed.addEventListener('keydown', e => {
 });
 ed.addEventListener('click', e => {
   const c = cell(selected); if (!c) return;
+  const gr = e.target.closest('[data-grade]'); if (gr) return openGrade(gr.dataset.subj, gr.dataset.grade);
   const b = e.target.closest('[data-act],[data-color]'); if (!b) return;
   e.preventDefault();
   const act = b.dataset.act;
   if (b.dataset.color) { mutate(() => c.color = b.dataset.color); openEditor(c.id); return; }
   if (act === 'close') select(null);
   if (act === 'delete') deleteCell(c.id);
+  if (act === 'grade') openGrade(c.id);
+  if (act === 'to-subject') { mutate(() => { c.type = 'subject'; c.grades = []; }); openEditor(c.id); toast('Теперь это предмет — добавляй оценки'); }
   if (act === 'dup') {
     const copy = JSON.parse(JSON.stringify(c)); delete copy.id;
-    if (copy.entries) copy.entries = copy.entries.map(x => ({ ...x, id: uid() }));
-    if (copy.checklist) copy.checklist = copy.checklist.map(x => ({ ...x, id: uid() }));
+    ['entries', 'checklist', 'grades'].forEach(k => { if (copy[k]) copy[k] = copy[k].map(x => ({ ...x, id: uid() })); });
     addCell(c.type, c.x + 30, c.y + 30, { ...copy, title: c.title + ' (копия)' });
   }
   if (act === 'chk-add') {
-    const inp = $('#chkNew'); const v = inp.value.trim(); if (!v) return;
+    const v = $('#chkNew').value.trim(); if (!v) return;
     mutate(() => (c.checklist ||= []).push({ id: uid(), t: v, done: false })); openEditor(c.id); $('#chkNew').focus();
   }
   if (act === 'chk-del') { mutate(() => c.checklist = c.checklist.filter(x => x.id !== b.dataset.id)); openEditor(c.id); }
@@ -518,9 +902,11 @@ cellsEl.addEventListener('pointerdown', e => {
 cellsEl.addEventListener('click', e => {
   const el = e.target.closest('.cell'); if (!el) return;
   const c = cell(el.dataset.id);
-  const b = e.target.closest('[data-act]');
-  if (b?.dataset.act === 'quick') openQuick(c.id);
-  if (b?.dataset.act === 'timer') toggleTimer(c.id);
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'quick') openQuick(c.id);
+  if (act === 'timer') toggleTimer(c.id);
+  if (act === 'grade') openGrade(c.id);
+  if (act === 'fold') mutate(() => c.collapsed = !c.collapsed);
 });
 cellsEl.addEventListener('change', e => {
   const t = e.target; if (!t.dataset.chk) return;
@@ -576,8 +962,8 @@ window.addEventListener('pointerup', e => {
 });
 vp.addEventListener('wheel', e => {
   e.preventDefault();
-  const r = vp.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  zoomAt(mx, my, S.view.z * Math.exp(-e.deltaY * 0.0015));
+  const r = vp.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, S.view.z * Math.exp(-e.deltaY * 0.0015));
 }, { passive: false });
 function zoomAt(mx, my, z) {
   const z0 = S.view.z; z = clamp(z, 0.25, 2.5);
@@ -592,9 +978,9 @@ function fitAll() {
   const els = [...cellsEl.querySelectorAll('.cell')]; if (!els.length) return;
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   els.forEach(e => { const r = rectOf(e); x1 = Math.min(x1, r.x); y1 = Math.min(y1, r.y); x2 = Math.max(x2, r.x + r.w); y2 = Math.max(y2, r.y + r.h); });
-  const W = vp.clientWidth, H = vp.clientHeight, pad = 60;
-  const z = clamp(Math.min((W - pad * 2) / (x2 - x1), (H - pad * 2) / (y2 - y1)), 0.25, 1.2);
-  S.view = { z, x: (W - (x2 - x1) * z) / 2 - x1 * z, y: (H - (y2 - y1) * z) / 2 - y1 * z };
+  const W = vp.clientWidth, Hh = vp.clientHeight, pad = 60;
+  const z = clamp(Math.min((W - pad * 2) / (x2 - x1), (Hh - pad * 2) / (y2 - y1)), 0.25, 1.2);
+  S.view = { z, x: (W - (x2 - x1) * z) / 2 - x1 * z, y: (Hh - (y2 - y1) * z) / 2 - y1 * z };
   applyView(); save();
 }
 function centerOn(c) {
@@ -604,16 +990,23 @@ function centerOn(c) {
   applyView(); save();
 }
 
-/* context menu (double click on empty board) */
+/* create menu */
 const menu = $('#menu'); let menuPt = null;
-vp.addEventListener('dblclick', e => {
-  if (e.target.closest('.cell,.link')) return;
-  menuPt = toWorld(e);
-  menu.style.left = e.clientX + 'px'; menu.style.top = e.clientY + 'px'; menu.style.display = 'flex';
-});
+function showMenu(x, y, pt) { menuPt = pt; menu.style.left = Math.min(x, innerWidth - 170) + 'px'; menu.style.top = y + 'px'; menu.style.display = 'flex'; }
 function hideMenu() { menu.style.display = 'none'; }
-menu.addEventListener('click', e => { const b = e.target.closest('[data-mk]'); if (!b) return; hideMenu(); addCell(b.dataset.mk, menuPt.x - 20, menuPt.y - 20); });
-document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { const p = viewCenter(); const off = (S.cells.length % 5) * 24; addCell(b.dataset.new, p.x + off, p.y + off); });
+vp.addEventListener('dblclick', e => { if (e.target.closest('.cell,.link')) return; showMenu(e.clientX, e.clientY, toWorld(e)); });
+$('#btnCreate').onclick = e => {
+  e.stopPropagation();
+  if (menu.style.display === 'flex') return hideMenu();
+  const r = e.currentTarget.getBoundingClientRect(), p = viewCenter(), off = (S.cells.length % 5) * 24;
+  showMenu(r.left, r.bottom + 4, { x: p.x + off + 20, y: p.y + off + 20 });
+};
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu,#btnCreate')) hideMenu(); });
+menu.addEventListener('click', e => {
+  const b = e.target.closest('[data-mk]'); if (!b) return; hideMenu();
+  if (b.dataset.mk === 'subject') { const name = prompt('Название предмета:'); if (!name || !name.trim()) return; addCell('subject', menuPt.x - 20, menuPt.y - 20, { title: name.trim() }); return; }
+  addCell(b.dataset.mk, menuPt.x - 20, menuPt.y - 20);
+});
 
 /* ---------- quick add ---------- */
 const dlg = $('#quick'); let quickId = null;
@@ -643,11 +1036,353 @@ function celebrateCheck() {
 }
 celebrateCheck();
 
+/* ---------- grade dialog ---------- */
+const gDlg = $('#gradeDlg'); let grCtx = null;
+function openGrade(subjId, gradeId) {
+  let subs = S.cells.filter(c => c.type === 'subject');
+  if (!subs.length) { toast('Сначала создай предмет'); const c = newSubject(); if (!c) return; subjId = c.id; subs = [c]; }
+  const sid = subjId && cell(subjId) ? subjId : (cell(S.ui.lastSubj)?.type === 'subject' ? S.ui.lastSubj : subs[0].id);
+  const c = cell(sid); const g = gradeId ? c.grades.find(x => x.id === gradeId) : null;
+  grCtx = { subj: sid, id: g ? g.id : null };
+  $('#gdTitle').textContent = g ? 'Изменить оценку' : 'Новая оценка';
+  $('#gdSubj').innerHTML = subs.map(s => `<option value="${s.id}" ${s.id === sid ? 'selected' : ''}>${esc(s.title) || 'Без названия'}</option>`).join('');
+  $('#gdScore').value = g ? g.score : '';
+  $('#gdMax').value = g ? g.max : (c.lastMax || 10);
+  $('#gdKind').innerHTML = opts(KINDS, g ? g.kind : (c.lastKind || 'Урок'));
+  $('#gdDate').value = g ? g.date : today();
+  $('#gdNote').value = g ? g.note || '' : '';
+  $('#gdMaxPre').innerHTML = '<span class="muted small" style="align-self:center">из:</span>' + [5, 10, 15, 20, 25, 30, 40, 100].map(v => `<button type="button" class="btn sm" data-v="${v}">${v}</button>`).join('');
+  $('#gdDel').style.display = g ? '' : 'none';
+  gradePreview();
+  gDlg.returnValue = ''; gDlg.showModal(); $('#gdScore').focus();
+}
+function gradePreview() {
+  const s = parseFloat($('#gdScore').value), m = parseFloat($('#gdMax').value);
+  if (isNaN(s) || !(m > 0)) { $('#gdPreview').innerHTML = ''; return; }
+  const p = s / m, mk = markOf(p);
+  $('#gdPreview').innerHTML = `<span class="mark sm" style="--mc:${MARK_C[mk]}">${mk}</span> <b>${pctS(p)}</b>${p > 1 ? ' <span style="color:var(--bad)">— больше максимума?</span>' : ''}`;
+}
+['gdScore', 'gdMax'].forEach(id => $('#' + id).addEventListener('input', gradePreview));
+$('#gdSubj').addEventListener('change', () => { const c = cell($('#gdSubj').value); if (c && !grCtx.id && c.lastMax) { $('#gdMax').value = c.lastMax; gradePreview(); } });
+$('#gdMaxPre').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { $('#gdMax').value = b.dataset.v; gradePreview(); } });
+$('#gdDel').onclick = () => {
+  if (!confirm('Удалить эту оценку?')) return;
+  mutate(() => { const c = cell(grCtx.subj); c.grades = c.grades.filter(x => x.id !== grCtx.id); });
+  gDlg.close('cancel'); if (selected) openEditor(selected); toast('Оценка удалена');
+};
+gDlg.addEventListener('close', () => {
+  if (gDlg.returnValue !== 'ok') return;
+  const score = parseFloat($('#gdScore').value), max = parseFloat($('#gdMax').value);
+  if (isNaN(score) || !(max > 0)) return;
+  const newSid = $('#gdSubj').value, kind = $('#gdKind').value, date = $('#gdDate').value || today(), note = $('#gdNote').value.trim();
+  mutate(() => {
+    const src = cell(grCtx.subj), dst = cell(newSid); let g;
+    if (grCtx.id) {
+      g = src.grades.find(x => x.id === grCtx.id);
+      if (src !== dst) { src.grades = src.grades.filter(x => x !== g); dst.grades.push(g); }
+    } else { g = { id: uid() }; dst.grades.push(g); }
+    Object.assign(g, { score, max, kind, date, note });
+    dst.lastMax = max; dst.lastKind = kind; S.ui.lastSubj = newSid;
+  });
+  if (selected) openEditor(selected);
+  celebrateCheck();
+  const m = markOf(score / max);
+  toast(`${fmt(score)}/${fmt(max)} = ${pctS(score / max)} → «${m}»${m === 5 ? ' 🔥' : ''}`);
+});
+
+/* ---------- grades view ---------- */
+function detectScoreNotes() {
+  const pairs = [];
+  for (const n of S.cells.filter(c => c.type === 'note' && SCORE_RE.test(c.title || ''))) {
+    const subj = neighbors(n.id).find(c => (c.type === 'note' || c.type === 'subject') && !SCORE_RE.test(c.title || ''));
+    if (subj) pairs.push({ note: n, subj });
+  }
+  const subjIds = new Set(pairs.map(p => p.subj.id));
+  S.cells.filter(c => c.type === 'subject').forEach(c => subjIds.add(c.id));
+  const extra = [];
+  for (const g of S.cells.filter(c => c.type === 'goal')) {
+    const nb = neighbors(g.id);
+    if (!nb.some(c => subjIds.has(c.id))) continue;
+    nb.forEach(c => { if (c.type === 'note' && !subjIds.has(c.id) && !SCORE_RE.test(c.title || '') && !extra.includes(c)) extra.push(c); });
+  }
+  return { pairs, extra };
+}
+function guessKind(s) { return /сор/i.test(s) ? 'СОР' : /соч/i.test(s) ? 'СОЧ' : /тест|test/i.test(s) ? 'Тест' : /д\/з|дз|homework/i.test(s) ? 'Д/З' : 'Другое'; }
+function migrate() {
+  const { pairs, extra } = detectScoreNotes(); if (!pairs.length) return;
+  const subjNames = [...new Set(pairs.map(p => p.subj.title))];
+  if (!confirm(`Перенести ${pairs.length} оценок из заметок?\n\n• Станут предметами: ${subjNames.join(', ')}${extra.length ? '\n• Тоже станут предметами (связаны с той же целью): ' + extra.map(c => c.title).join(', ') : ''}\n• Заметки вида «5/10 …» превратятся в оценки внутри предметов (комментарии сохранятся)\n• Дата будет сегодняшняя — потом можно поправить\n\nCtrl+Z — отменить.`)) return;
+  mutate(() => {
+    for (const { note, subj } of pairs) {
+      if (subj.type !== 'subject') { subj.type = 'subject'; subj.grades = []; }
+      const m = note.title.match(SCORE_RE), rest = m[3].trim();
+      subj.grades.push({ id: uid(), date: today(), score: +m[1].replace(',', '.'), max: +m[2].replace(',', '.'), kind: guessKind(rest), note: [rest, note.text].filter(Boolean).join(' · ') });
+      S.cells = S.cells.filter(c => c.id !== note.id);
+      S.links = S.links.filter(l => l.from !== note.id && l.to !== note.id);
+    }
+    extra.forEach(c => { c.type = 'subject'; c.grades = []; });
+    for (const g of S.cells.filter(c => c.type === 'goal')) {
+      if (neighbors(g.id).some(c => c.type === 'subject') && !(g.target > 0)) {
+        const m = (g.title || '').match(/(\d[.,]\d+)/);
+        if (m && +m[1].replace(',', '.') <= 5) { g.target = +m[1].replace(',', '.'); g.unit = 'балл'; }
+      }
+    }
+  });
+  toast('Готово! Оценки перенесены ✓');
+}
+function sparkSVG(ps, color) {
+  if (ps.length < 2) return '';
+  const w = 100, h = 26, pts = ps.map((p, i) => `${(i / (ps.length - 1) * w).toFixed(1)},${(h - 2 - clamp(p, 0, 1) * (h - 4)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function chartSVG(gs, color) {
+  if (!gs.length) return '<div class="muted small">Нет оценок за этот период</div>';
+  const W = 640, Hc = 210, L = 34, R = 10, T = 10, B = 26, iw = W - L - R, ih = Hc - T - B;
+  const X = i => L + (gs.length === 1 ? iw / 2 : i / (gs.length - 1) * iw), Y = p => T + ih - clamp(p, 0, 1) * ih;
+  const s = S.settings;
+  let h = `<svg viewBox="0 0 ${W} ${Hc}" role="img" aria-label="График оценок">`;
+  [[s.th5, 5], [s.th4, 4], [s.th3, 3]].forEach(([th, m]) => {
+    h += `<line x1="${L}" x2="${W - R}" y1="${Y(th / 100)}" y2="${Y(th / 100)}" stroke="${MARK_C[m]}" stroke-dasharray="4 4" opacity=".6"/>
+      <text x="${L - 6}" y="${Y(th / 100) + 4}" text-anchor="end" font-size="11" fill="${MARK_C[m]}">«${m}»</text>`;
+  });
+  h += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--border)"/>`;
+  h += `<polyline points="${gs.map((g, i) => `${X(i)},${Y(gp(g))}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  gs.forEach((g, i) => { h += `<circle cx="${X(i)}" cy="${Y(gp(g))}" r="5" fill="${MARK_C[markOf(gp(g))]}" stroke="var(--surface)" stroke-width="2"><title>${dateRu(g.date)} · ${fmt(g.score)}/${fmt(g.max)} = ${pctS(gp(g))}${g.note ? ' · ' + esc(g.note) : ''}</title></circle>`; });
+  const step = Math.max(1, Math.ceil(gs.length / 8));
+  gs.forEach((g, i) => { if (i % step === 0 || i === gs.length - 1) h += `<text x="${X(i)}" y="${Hc - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${dateRu(g.date)}</text>`; });
+  return h + '</svg>';
+}
+function renderGrades() {
+  $('#grPeriod').value = S.settings.gradePeriod;
+  const from = periodFrom(), o = overall(from), { pairs } = detectScoreNotes();
+  let h = '<div class="gv">';
+  if (pairs.length) h += `<div class="banner"><span>🔎 На доске найдено <b>${pairs.length}</b> заметок с оценками (например «${esc(pairs[0].note.title)}»).</span><span class="grow"></span><button class="btn primary sm" id="doMigr">Перенести в оценки</button></div>`;
+  if (!o.subs.length) {
+    return $('#gradesView').innerHTML = h + `<div class="card empty"><div style="font-size:34px">📚</div><p>Пока нет предметов.<br>Создай предмет и добавляй оценки — здесь появится статистика.</p><button class="btn primary" data-newsubj>＋ Предмет</button></div></div>`;
+  }
+  const gpaGoal = S.cells.find(g => g.type === 'goal' && g.unit === 'балл' && g.target > 0);
+  const gap = gpaGoal && o.gpa != null ? gpaGoal.target - o.gpa : null;
+  h += `<div class="tiles4">
+    <div class="tile"><span class="muted small">Средний балл</span><b>${o.gpa != null ? fmt2(o.gpa) : '—'}</b></div>
+    <div class="tile"><span class="muted small">Средний процент</span><b>${o.avgPct != null ? pctS(o.avgPct) : '—'}</b></div>
+    <div class="tile"><span class="muted small">Оценок${from ? ' за период' : ''}</span><b>${o.count}</b></div>
+    ${gpaGoal ? `<div class="tile" style="cursor:pointer" data-tocell="${gpaGoal.id}"><span class="muted small">Цель: ${esc(gpaGoal.title)}</span><b style="color:${gap != null && gap <= 0 ? 'var(--ok)' : 'inherit'}">${gap == null ? '—' : gap <= 0 ? 'Достигнута ✓' : 'ещё +' + fmt2(gap)}</b></div>` : ''}
+  </div>`;
+  // easiest to raise
+  const easy = o.withG.filter(x => x.st.nextGap != null && x.st.nextGap <= 0.08).sort((a, b) => a.st.nextGap - b.st.nextGap).slice(0, 3);
+  if (easy.length) h += `<div class="card"><b>💡 Легче всего поднять</b>${easy.map(({ c, st }) => `<div class="row" style="margin-top:6px"><span>${esc(c.title)} — ${pctS(st.avg)}</span><span class="small">до «${st.mark + 1}» всего <b>${Math.max(1, Math.ceil(st.nextGap * 100))}%</b></span></div>`).join('')}</div>`;
+  // distribution
+  const all = o.withG.flatMap(x => x.st.gs);
+  if (all.length) {
+    const cnt = { 5: 0, 4: 0, 3: 0, 2: 0 }; all.forEach(g => cnt[markOf(gp(g))]++);
+    h += `<div class="card"><b>Все оценки по уровням</b><div class="distr">${[5, 4, 3, 2].map(m => cnt[m] ? `<i style="width:${cnt[m] / all.length * 100}%;background:${MARK_C[m]}" title="«${m}»: ${cnt[m]}"></i>` : '').join('')}</div>
+      <div class="legend">${[5, 4, 3, 2].map(m => `<span style="--mc:${MARK_C[m]}">«${m}» — ${cnt[m]}</span>`).join('')}</div></div>`;
+  }
+  // chart
+  const chartSubj = cell(S.ui.chartSubj)?.type === 'subject' ? cell(S.ui.chartSubj) : (o.withG[0]?.c || o.subs[0].c);
+  h += `<div class="card chart"><div class="row"><b>Динамика</b><select id="chartSel" style="width:auto">${o.subs.map(({ c }) => `<option value="${c.id}" ${c === chartSubj ? 'selected' : ''}>${esc(c.title) || 'Без названия'}</option>`).join('')}</select></div>
+    ${chartSVG(subjStats(chartSubj, from).gs, chartSubj.color)}</div>`;
+  // subjects list
+  const sorted = [...o.subs].sort((a, b) => (a.st.avg ?? 2) - (b.st.avg ?? 2));
+  h += `<h3 class="sec">Предметы · от слабых к сильным</h3>`;
+  h += sorted.map(({ c, st }) => {
+    const open = S.ui.openSubj === c.id;
+    const tr = !st.n ? '' : st.trend > 0.02 ? '<span style="color:var(--ok)" title="Последние оценки лучше">↑</span>' : st.trend < -0.02 ? '<span style="color:var(--bad)" title="Последние оценки хуже">↓</span>' : '<span class="muted">→</span>';
+    return `<div class="subj" style="--c:${c.color}">
+      <div class="subj-row" data-subjrow="${c.id}"><span class="dot"></span><span class="nm">${esc(c.title) || 'Без названия'} <span class="muted small" style="font-weight:400">${st.n ? st.n + ' оц.' : ''}</span></span>
+        <span class="sp">${sparkSVG(st.gs.map(gp), c.color)}</span>
+        <span class="pc">${st.n ? pctS(st.avg) : '—'}</span>
+        <span>${st.n ? `<span class="mark sm" style="--mc:${MARK_C[st.mark]}">${st.mark}</span>` : ''}</span>
+        <span class="trend">${tr}</span></div>
+      ${open ? `<div class="subj-body"><div class="row" style="margin:8px 0"><span class="small">${st.n ? needText(st) : 'Оценок пока нет'}</span>
+        <span style="display:flex;gap:6px"><button class="btn sm" data-tocell="${c.id}">На доске</button><button class="btn sm primary" data-addgrade="${c.id}">＋ Оценка</button></span></div>
+        ${gradeListHTML(c)}</div>` : ''}
+    </div>`;
+  }).join('');
+  h += `<p class="muted small" style="margin-top:14px">Оценка за предмет = средний % всех работ. «5» от ${S.settings.th5}%, «4» от ${S.settings.th4}%, «3» от ${S.settings.th3}% — меняется в ⚙ Настройках. Средний балл = среднее оценок по предметам.</p></div>`;
+  $('#gradesView').innerHTML = h;
+}
+$('#gradesView').addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#doMigr')) return migrate();
+  if (t.closest('[data-newsubj]')) return newSubject();
+  const ag = t.closest('[data-addgrade]'); if (ag) return openGrade(ag.dataset.addgrade);
+  const ge = t.closest('[data-grade]'); if (ge) return openGrade(ge.dataset.subj, ge.dataset.grade);
+  const tc = t.closest('[data-tocell]'); if (tc) return goToCell(tc.dataset.tocell);
+  const row = t.closest('[data-subjrow]');
+  if (row) { const id = row.dataset.subjrow; S.ui.openSubj = S.ui.openSubj === id ? null : id; S.ui.chartSubj = id; save(); renderGrades(); }
+});
+$('#gradesView').addEventListener('change', e => { if (e.target.id === 'chartSel') { S.ui.chartSubj = e.target.value; save(); renderGrades(); } });
+$('#grAdd').onclick = () => openGrade(S.ui.openSubj);
+$('#grSubj').onclick = () => newSubject();
+$('#grPeriod').onchange = e => { S.settings.gradePeriod = e.target.value; save(); render(); };
+
+/* ---------- calendar ---------- */
+let calScrolled = false;
+const weekStart = d => { const x = parseYmd(d); return addDays(x, -((x.getDay() + 6) % 7)); };
+function chipHTML(it, withDate) {
+  const dpre = withDate ? '' : '';
+  if (it.k === 'ev') {
+    const ev = it.ev;
+    return `<div class="chipev ${it.done ? 'done' : ''}" style="--c:${evColor(ev)}" data-ev="${ev.id}" data-date="${it.d}" title="${esc(ev.title)}${ev.note ? ' — ' + esc(ev.note) : ''}">
+      <input type="checkbox" data-evdone ${it.done ? 'checked' : ''} title="Выполнено">${ev.allDay ? '' : `<span class="tm">${ev.start}</span>`}<span class="tt">${dpre}${esc(ev.title)}</span></div>`;
+  }
+  if (it.k === 'dl') return `<div class="chipev" style="--c:${it.c.color}" data-cell="${it.c.id}" title="Срок цели">🎯<span class="tt">Срок: ${esc(it.c.title)}</span></div>`;
+  const m = markOf(gp(it.g));
+  return `<div class="chipev" style="--c:${MARK_C[m]}" data-grade="${it.g.id}" data-subj="${it.c.id}" title="${esc(it.g.kind || '')} ${esc(it.g.note || '')}">📝<span class="tt">${esc(it.c.title)} ${fmt(it.g.score)}/${fmt(it.g.max)}</span></div>`;
+}
+function timedHTML(d) {
+  const items = dayItems(d).filter(x => x.k === 'ev' && !x.ev.allDay).map(x => ({ ...x, s: hmToMin(x.ev.start), e: Math.max(hmToMin(x.ev.end), hmToMin(x.ev.start) + 20) }));
+  items.sort((a, b) => a.s - b.s || b.e - a.e);
+  let cur = null;
+  for (const it of items) {
+    if (!cur || it.s >= cur.end) cur = { lanes: [], end: 0, items: [] };
+    let lane = cur.lanes.findIndex(e => e <= it.s);
+    if (lane < 0) { lane = cur.lanes.length; cur.lanes.push(0); }
+    cur.lanes[lane] = it.e; it.lane = lane; it.cl = cur; cur.items.push(it); cur.end = Math.max(cur.end, it.e);
+  }
+  return items.map(it => {
+    const n = it.cl.lanes.length, ev = it.ev;
+    return `<div class="ev ${it.done ? 'done' : ''}" data-ev="${ev.id}" data-date="${d}" style="--c:${evColor(ev)};top:${it.s / 60 * H}px;height:${Math.max(20, (it.e - it.s) / 60 * H - 2)}px;left:calc(${it.lane / n * 100}% + 2px);width:calc(${100 / n}% - 4px)">
+      <b>${it.done ? '✓ ' : ''}${esc(ev.title)}</b><span class="small">${ev.start}–${ev.end}</span></div>`;
+  }).join('');
+}
+function renderCalendar() {
+  const ui = S.ui, main = $('#calMain'), keep = main.scrollTop;
+  document.querySelectorAll('#calMode button').forEach(b => b.classList.toggle('on', b.dataset.v === ui.calMode));
+  const t = today();
+  if (ui.calMode === 'week') {
+    const st = weekStart(ui.calDate), days = [...Array(7)].map((_, i) => ymd(addDays(st, i))), en = addDays(st, 6);
+    $('#calTitle').textContent = `${st.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })} – ${en.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+    main.innerHTML = `<div class="wk"><div class="wk-top">
+      <div class="wk-head"><div></div>${days.map((d, i) => { const sm = studyMin(d); return `<div class="d ${d === t ? 'today' : ''}" data-goday="${d}"><div class="muted small">${DOW[i]}</div><div class="n">${parseYmd(d).getDate()}</div><div class="st">${sm ? '⏱ ' + fmtMin(sm) : ''}</div></div>`; }).join('')}</div>
+      <div class="wk-all"><div class="lbl">весь<br>день</div>${days.map(d => `<div class="ad" data-newday="${d}">${dayItems(d).filter(x => x.k !== 'ev' || x.ev.allDay).map(x => chipHTML(x)).join('')}</div>`).join('')}</div></div>
+      <div class="wk-grid" style="height:${24 * H}px"><div class="hours">${[...Array(24)].map((_, h) => `<div style="height:${H}px">${h ? z2(h) + ':00' : ''}</div>`).join('')}</div>
+      ${days.map(d => `<div class="day-col ${d === t ? 'today' : ''}" data-day="${d}">${timedHTML(d)}${d === t ? `<div class="now-line" style="top:${nowMin / 60 * H}px"></div>` : ''}</div>`).join('')}</div></div>`;
+    if (!calScrolled) { main.scrollTop = 7 * H; calScrolled = true; } else main.scrollTop = keep;
+  } else {
+    const cur = parseYmd(ui.calDate), first = new Date(cur.getFullYear(), cur.getMonth(), 1), st = addDays(first, -((first.getDay() + 6) % 7));
+    const title = cur.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+    $('#calTitle').textContent = title[0].toUpperCase() + title.slice(1);
+    let cells = '';
+    for (let i = 0; i < 42; i++) {
+      const dd = addDays(st, i), d = ymd(dd), items = dayItems(d), sm = studyMin(d);
+      cells += `<div class="mo-day ${dd.getMonth() !== cur.getMonth() ? 'other' : ''} ${d === t ? 'today' : ''}" data-newday="${d}">
+        <span class="mo-n" data-goday="${d}" title="Открыть неделю">${dd.getDate()}</span>
+        ${items.slice(0, 3).map(x => chipHTML(x)).join('')}${items.length > 3 ? `<div class="muted small" data-goday="${d}">+ ещё ${items.length - 3}</div>` : ''}
+        ${sm ? `<div class="mo-study">⏱ ${fmtMin(sm)}</div>` : ''}</div>`;
+    }
+    main.innerHTML = `<div class="mo"><div class="mo-head">${DOW.map(d => `<div>${d}</div>`).join('')}</div><div class="mo-grid">${cells}</div></div>`;
+    main.scrollTop = 0;
+  }
+  renderCalSide();
+}
+function renderCalSide() {
+  const t = today(), items = dayItems(t);
+  let h = `<h3 class="sec">Сегодня · ${dateRu(t)}</h3>` + (items.length ? items.map(x => chipHTML(x)).join('') : '<div class="muted small">Ничего не запланировано</div>');
+  const sm = studyMin(t); if (sm) h += `<div class="small" style="margin-top:8px;color:var(--ok)">⏱ Позанимался сегодня: ${fmtMin(sm)}</div>`;
+  h += '<h3 class="sec">Ближайшие 7 дней</h3>'; let any = false;
+  for (let i = 1; i <= 7; i++) {
+    const d = ymd(addDays(new Date(), i)), its = dayItems(d).filter(x => x.k !== 'gr' && !x.done);
+    if (!its.length) continue; any = true;
+    h += `<div class="side-day">${DOW[dowIdx(d)]}, ${dateRu(d)}</div>` + its.map(x => chipHTML(x)).join('');
+  }
+  if (!any) h += '<div class="muted small">Пусто — можно отдохнуть 😌</div>';
+  $('#calSide').innerHTML = h;
+}
+$('#calView').addEventListener('click', e => {
+  const t = e.target;
+  if (t.matches('[data-evdone]')) {
+    const el = t.closest('[data-ev]'), ev = S.events.find(x => x.id === el.dataset.ev);
+    mutate(() => setDone(ev, el.dataset.date, t.checked));
+    if (t.checked && cell(ev.linkId)?.type === 'progress' && !ev.allDay) toast('Выполнено ✓ Время записано в прогресс'); return;
+  }
+  const evEl = t.closest('[data-ev]'); if (evEl) return openEvent(evEl.dataset.ev, evEl.dataset.date);
+  const dl = t.closest('[data-cell]'); if (dl) return goToCell(dl.dataset.cell);
+  const gr = t.closest('[data-grade]'); if (gr) return openGrade(gr.dataset.subj, gr.dataset.grade);
+  const gd = t.closest('[data-goday]');
+  if (gd) { S.ui.calMode = 'week'; S.ui.calDate = gd.dataset.goday; save(); calScrolled = false; return renderCalendar(); }
+  const col = t.closest('.day-col');
+  if (col) { const r = col.getBoundingClientRect(); const m = clamp(Math.floor((e.clientY - r.top) / H * 2) * 30, 0, 23 * 60); return openEvent(null, col.dataset.day, { start: minToHM(m), end: minToHM(Math.min(m + 60, 23 * 60 + 59)) }); }
+  const nd = t.closest('[data-newday]'); if (nd) openEvent(null, nd.dataset.newday, { allDay: true });
+});
+$('#calPrev').onclick = () => calShift(-1);
+$('#calNext').onclick = () => calShift(1);
+$('#calToday').onclick = () => { S.ui.calDate = today(); calScrolled = false; save(); renderCalendar(); };
+function calShift(dir) {
+  const d = parseYmd(S.ui.calDate);
+  S.ui.calDate = S.ui.calMode === 'week' ? ymd(addDays(d, 7 * dir)) : ymd(new Date(d.getFullYear(), d.getMonth() + dir, 1));
+  save(); renderCalendar();
+}
+$('#calMode').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; S.ui.calMode = b.dataset.v; calScrolled = false; save(); renderCalendar(); });
+$('#calAdd').onclick = () => openEvent(null, S.ui.calDate < today() || S.ui.calMode === 'month' ? today() : S.ui.calDate, { start: '15:00', end: '16:00' });
+
+/* event dialog */
+const evDlg = $('#evDlg'); let evCtx = null;
+function openEvent(id, date, preset = {}) {
+  const ev = id ? S.events.find(x => x.id === id) : null;
+  evCtx = { id, date: date || today(), color: ev ? ev.color : '' };
+  $('#evH').textContent = ev ? 'Событие' : 'Новое событие';
+  $('#evTitle').value = ev?.title || '';
+  $('#evDate').value = ev ? ev.date : evCtx.date;
+  $('#evRepeat').value = ev?.repeat || 'none';
+  $('#evAllDay').checked = ev ? !!ev.allDay : !!preset.allDay;
+  $('#evStart').value = ev?.start || preset.start || '15:00';
+  $('#evEnd').value = ev?.end || preset.end || '16:00';
+  const linkable = S.cells.filter(c => c.type !== 'note');
+  $('#evLink').innerHTML = '<option value="">— ничего —</option>' + ['subject', 'progress', 'goal'].map(tp => {
+    const l = linkable.filter(c => c.type === tp); return l.length ? `<optgroup label="${TYPE_LABEL[tp]}">${l.map(c => `<option value="${c.id}">${esc(c.title) || 'Без названия'}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+  $('#evLink').value = ev?.linkId || '';
+  $('#evNote').value = ev?.note || '';
+  $('#evDone').checked = ev ? (ev.done || []).includes(evCtx.date) : false;
+  $('#evDoneWrap').style.display = ev ? '' : 'none';
+  $('#evDel').style.display = ev ? '' : 'none';
+  $('#evDelOne').style.display = ev && ev.repeat !== 'none' ? '' : 'none';
+  syncEvForm();
+  evDlg.returnValue = ''; evDlg.showModal(); if (!ev) $('#evTitle').focus();
+}
+function syncEvForm() {
+  $('#evTimes').style.display = $('#evAllDay').checked ? 'none' : '';
+  $('#evDateL').firstChild.textContent = $('#evRepeat').value === 'none' ? 'Дата' : 'Начиная с';
+  const l = cell($('#evLink').value);
+  $('#evLinkHint').textContent = l?.type === 'progress' && !$('#evAllDay').checked ? '✓ Когда отметишь «выполнено», время само запишется в этот прогресс' : '';
+  const cur = evCtx.color || l?.color || '';
+  $('#evColors').innerHTML = `<button type="button" class="sw ${!evCtx.color ? 'on' : ''}" data-c="" title="Авто (цвет связанной ячейки)" style="background:${l?.color || 'var(--accent)'};font-size:10px;color:#fff">A</button>` +
+    COLORS.map(k => `<button type="button" class="sw ${evCtx.color === k ? 'on' : ''}" data-c="${k}" style="background:${k}"></button>`).join('');
+}
+['evAllDay', 'evRepeat', 'evLink'].forEach(id => $('#' + id).addEventListener('change', syncEvForm));
+$('#evColors').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { evCtx.color = b.dataset.c; syncEvForm(); } });
+$('#evDel').onclick = () => {
+  const ev = S.events.find(x => x.id === evCtx.id); if (!ev) return;
+  if (!confirm(ev.repeat !== 'none' ? 'Удалить всю серию повторов?' : 'Удалить событие?')) return;
+  mutate(() => S.events = S.events.filter(x => x !== ev)); evDlg.close('cancel'); toast('Удалено · Ctrl+Z — вернуть');
+};
+$('#evDelOne').onclick = () => {
+  const ev = S.events.find(x => x.id === evCtx.id); if (!ev) return;
+  mutate(() => { setDone(ev, evCtx.date, false); (ev.skip ||= []).push(evCtx.date); }); evDlg.close('cancel'); toast('Удалено только ' + dateRu(evCtx.date));
+};
+evDlg.addEventListener('close', () => {
+  if (evDlg.returnValue !== 'ok') return;
+  const title = $('#evTitle').value.trim(); if (!title) return;
+  const data = { title, date: $('#evDate').value || today(), repeat: $('#evRepeat').value, allDay: $('#evAllDay').checked,
+    start: $('#evStart').value || '15:00', end: $('#evEnd').value || '16:00', linkId: $('#evLink').value, note: $('#evNote').value.trim(), color: evCtx.color };
+  if (!data.allDay && hmToMin(data.end) <= hmToMin(data.start)) data.end = minToHM(Math.min(hmToMin(data.start) + 60, 23 * 60 + 59));
+  mutate(() => {
+    let ev = evCtx.id && S.events.find(x => x.id === evCtx.id);
+    if (ev) { Object.assign(ev, data); setDone(ev, evCtx.date, $('#evDone').checked); }
+    else S.events.push({ id: uid(), done: [], skip: [], logged: {}, ...data });
+  });
+  toast(evCtx.id ? 'Сохранено' : 'Событие добавлено ✓');
+});
+
 /* ---------- timer ---------- */
 function toggleTimer(id) {
   if (S.timer && S.timer.cellId === id) return stopTimer();
   if (S.timer) stopTimer();
-  S.timer = { cellId: id, start: Date.now() }; save(); render(); toast('Таймер запущен ⏱');
+  S.timer = { cellId: id, start: Date.now() }; save(); render();
+  toast(S.settings.pomodoro ? `Помодоро ${S.settings.pomodoro} мин запущен ⏱` : 'Таймер запущен ⏱');
 }
 function stopTimer() {
   const t = S.timer; if (!t) return;
@@ -663,20 +1398,45 @@ function renderTimer() {
   const box = $('#timerBox');
   if (!S.timer || !cell(S.timer.cellId)) { box.classList.remove('on'); document.title = 'Доска целей'; return; }
   box.classList.add('on');
-  const s = Math.floor((Date.now() - S.timer.start) / 1000);
+  let s = Math.floor((Date.now() - S.timer.start) / 1000);
+  const pomo = S.settings.pomodoro * 60;
+  if (pomo && s >= pomo) { stopTimer(); beep(); notify('⏱ Время вышло!', 'Сделай перерыв 5 минут 🙂'); return; }
+  if (pomo) s = pomo - s;
   const txt = `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ':' : ''}${z2(Math.floor(s / 60) % 60)}:${z2(s % 60)}`;
-  $('#timerText').textContent = `⏱ ${txt} · ${cell(S.timer.cellId).title || 'Прогресс'}`;
-  document.title = `⏱ ${txt} — Доска целей`;
+  $('#timerText').textContent = `${pomo ? '🍅' : '⏱'} ${txt} · ${cell(S.timer.cellId).title || 'Прогресс'}`;
+  document.title = `${txt} — Доска целей`;
 }
 $('#timerStop').onclick = stopTimer;
 setInterval(() => { if (S.timer) renderTimer(); }, 1000);
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.15, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.2); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.2); });
+  } catch (e) {}
+}
+function notify(title, body) {
+  toast(title + ' ' + body);
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body }); } catch (e) {}
+}
+/* reminders */
+const reminded = new Set();
+setInterval(() => {
+  if (!S.settings.remind) return;
+  const d = today(), now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  for (const it of dayItems(d)) {
+    if (it.k !== 'ev' || it.ev.allDay || it.done) continue;
+    const diff = hmToMin(it.ev.start) - nm, key = it.ev.id + d;
+    if (diff > 0 && diff <= 10 && !reminded.has(key)) { reminded.add(key); beep(); notify(`🔔 Через ${diff} мин: ${it.ev.title}`, `${it.ev.start}–${it.ev.end}${it.ev.note ? ' · ' + it.ev.note : ''}`); }
+  }
+}, 20000);
+setInterval(() => { if (S.ui.tab === 'calendar') renderCalendar(); }, 60000);
 
 /* ---------- stats ---------- */
 const statsEl = $('#stats');
 $('#btnStats').onclick = () => { statsEl.classList.toggle('open'); if (statsEl.classList.contains('open')) renderStats(); };
 function renderStats() {
   const progs = S.cells.filter(c => c.type === 'progress');
-  const byDay = {}; // minutes (time) + flag for other activity
+  const byDay = {};
   progs.forEach(p => (p.entries || []).forEach(e => {
     const d = byDay[e.date] ||= { min: 0, any: 0 };
     if (isTime(p.unit)) d.min += toMin(+e.amount || 0, p.unit); d.any++;
@@ -684,11 +1444,9 @@ function renderStats() {
   const sumRange = n => { let s = 0; for (let i = 0; i < n; i++) s += byDay[ymd(addDays(new Date(), -i))]?.min || 0; return s; };
   const activeDays30 = [...Array(30)].filter((_, i) => byDay[ymd(addDays(new Date(), -i))]).length;
   const sk = streak(Object.keys(byDay));
-  // best streak
   const ds = Object.keys(byDay).sort(); let best = 0, cur = 0, prev = null;
   ds.forEach(d => { cur = prev && ymd(addDays(parseYmd(prev), 1)) === d ? cur + 1 : 1; best = Math.max(best, cur); prev = d; });
-  // heatmap 20 weeks
-  const weeks = 20; const end = new Date(); const startD = addDays(addDays(end, -((end.getDay() + 6) % 7)), -7 * (weeks - 1));
+  const weeks = 20, end = new Date(), startD = addDays(addDays(end, -((end.getDay() + 6) % 7)), -7 * (weeks - 1));
   let cells = ''; let d = new Date(startD);
   while (d <= end) {
     const k = ymd(d), v = byDay[k]; let l = 0;
@@ -696,6 +1454,10 @@ function renderStats() {
     cells += `<i class="${l ? 'l' + l : ''}" title="${dateRu(k)}${v ? ': ' + (v.min ? fmtMin(v.min) : v.any + ' зап.') : ''}"></i>`;
     d = addDays(d, 1);
   }
+  const o = overall('');
+  // events done this week
+  const ws = weekStart(today()); let evTot = 0, evDone = 0;
+  for (let i = 0; i < 7; i++) { const dd = ymd(addDays(ws, i)); dayItems(dd).forEach(x => { if (x.k === 'ev') { evTot++; if (x.done) evDone++; } }); }
   const goals = S.cells.filter(c => c.type === 'goal').map(g => ({ g, st: goalStats(g) })).sort((a, b) => b.st.pct - a.st.pct);
   const week = progs.map(p => ({ p, v: (p.entries || []).filter(e => e.date > ymd(addDays(new Date(), -7))).reduce((s, e) => s + (+e.amount || 0), 0) })).filter(x => x.v).sort((a, b) => toMin(b.v, b.p.unit) - toMin(a.v, a.p.unit));
   statsEl.innerHTML = `<div class="dhead"><h2>📊 Статистика</h2><span class="grow"></span><button class="btn sm ghost" id="stClose">✕</button></div>
@@ -704,13 +1466,15 @@ function renderStats() {
       <div class="tile"><span class="muted small">За 7 дней</span><b>${fmtMin(sumRange(7))}</b></div>
       <div class="tile"><span class="muted small">За 30 дней</span><b>${fmtMin(sumRange(30))}</b></div>
       <div class="tile"><span class="muted small">Серия / рекорд</span><b>🔥 ${sk} / ${best} дн.</b></div>
+      <div class="tile"><span class="muted small">Средний балл</span><b>${o.gpa != null ? fmt2(o.gpa) : '—'}</b></div>
+      <div class="tile"><span class="muted small">Дела недели</span><b>${evDone} / ${evTot}</b></div>
     </div>
     <div class="muted small" style="margin-top:8px">Активных дней за месяц: <b>${activeDays30}</b> из 30</div>
     <h3>Активность (20 недель)</h3><div class="heat">${cells}</div>
     <h3>Цели</h3>${goals.length ? goals.map(({ g, st }) => `<div class="gl" data-id="${g.id}" style="--c:${g.color}"><div class="row"><span class="t">${esc(g.title) || 'Без названия'}</span><b>${Math.round(st.pct * 100)}%</b></div><div class="bar"><i style="width:${st.pct * 100}%"></i></div>${st.daysLeft != null && st.pct < 1 ? `<div class="muted small">${st.daysLeft < 0 ? '⛔ срок прошёл' : `до срока ${st.daysLeft} дн.`}${st.perDay ? ` · нужно ${fmt(st.perDay)} ${esc(g.unit)}/день, сейчас ${fmt(st.recent)}` : ''}</div>` : ''}</div>`).join('') : '<div class="muted small">Целей пока нет</div>'}
     <h3>Больше всего за неделю</h3>${week.length ? week.map(({ p, v }) => `<div class="row"><span>${esc(p.title) || 'Прогресс'}</span><b>${fmt(v)} ${esc(p.unit)}</b></div>`).join('') : '<div class="muted small">На этой неделе записей нет</div>'}`;
   $('#stClose').onclick = () => statsEl.classList.remove('open');
-  statsEl.querySelectorAll('.gl').forEach(x => x.onclick = () => { const c = cell(x.dataset.id); centerOn(c); select(c.id); });
+  statsEl.querySelectorAll('.gl').forEach(x => x.onclick = () => goToCell(x.dataset.id));
 }
 
 /* ---------- search ---------- */
@@ -728,7 +1492,35 @@ search.addEventListener('keydown', e => {
   if (e.key === 'Escape') { search.value = ''; applySearch(); search.blur(); }
 });
 
-/* ---------- export / import / theme ---------- */
+/* ---------- settings ---------- */
+const setDlg = $('#setDlg');
+function applyTheme() {
+  const s = S.settings, root = document.documentElement;
+  if (s.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = s.theme;
+  root.style.setProperty('--hue', (PALETTES.find(p => p[0] === s.palette) || PALETTES[0])[2]);
+  vp.dataset.bg = s.bg;
+}
+function renderSettings() {
+  const s = S.settings;
+  document.querySelectorAll('#setTheme button').forEach(b => b.classList.toggle('on', b.dataset.v === s.theme));
+  document.querySelectorAll('#setBg button').forEach(b => b.classList.toggle('on', b.dataset.v === s.bg));
+  $('#setPal').innerHTML = PALETTES.map(([k, n, c]) => `<button type="button" data-p="${k}" class="${k === s.palette ? 'on' : ''}" style="--p:${c}"><i></i>${n}</button>`).join('');
+  $('#th5').value = s.th5; $('#th4').value = s.th4; $('#th3').value = s.th3;
+  $('#setPomo').value = String(s.pomodoro); $('#setRemind').checked = !!s.remind;
+}
+function setSetting(k, v) { S.settings[k] = v; save(); applyTheme(); renderSettings(); render(); }
+$('#btnSettings').onclick = () => { renderSettings(); setDlg.showModal(); };
+$('#setTheme').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setSetting('theme', b.dataset.v); });
+$('#setBg').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setSetting('bg', b.dataset.v); });
+$('#setPal').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) setSetting('palette', b.dataset.p); });
+['th5', 'th4', 'th3'].forEach(k => $('#' + k).addEventListener('change', e => { const v = clamp(+e.target.value || DEF_SETTINGS[k], 1, 100); setSetting(k, v); }));
+$('#setPomo').onchange = e => setSetting('pomodoro', +e.target.value);
+$('#setRemind').onchange = async e => {
+  const on = e.target.checked;
+  if (on && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (er) {} }
+  setSetting('remind', on);
+  if (on) toast('Напоминания включены — держи вкладку открытой');
+};
 $('#btnExport').onclick = () => {
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `doska-celei-${today()}.json`; a.click();
@@ -740,36 +1532,36 @@ $('#fileIn').onchange = async e => {
   try {
     const data = JSON.parse(await f.text());
     if (!Array.isArray(data.cells)) throw 0;
-    if (!confirm('Заменить текущую доску данными из файла? (Ctrl+Z — отменить)')) return;
-    mutate(() => { S = { links: [], view: { x: 0, y: 0, z: 1 }, timer: null, ...data }; });
-    select(null); fitAll(); toast('Загружено');
+    if (!confirm('Заменить текущие данные данными из файла? (Ctrl+Z — отменить)')) return;
+    mutate(() => { S = normalize({ timer: null, ...data }); });
+    setDlg.close(); applyTheme(); select(null); if (S.ui.tab === 'board') fitAll(); toast('Загружено ✓');
   } catch (err) { alert('Не удалось прочитать файл — это не экспорт доски.'); }
-};
-function setTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; try { localStorage.setItem('goalboard.theme', t || ''); } catch (e) {} }
-try { const t = localStorage.getItem('goalboard.theme'); if (t) setTheme(t); } catch (e) {}
-$('#btnTheme').onclick = () => {
-  const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#14161a';
-  setTheme(dark ? 'light' : 'dark');
 };
 
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown', e => {
   const typing = e.target.closest('input,textarea,select');
+  if (document.querySelector('dialog[open]')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); search.focus(); search.select(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && S.ui.tab === 'board') { e.preventDefault(); search.focus(); search.select(); }
   if (typing) return;
   if ((e.key === 'Delete' || e.key === 'Backspace') && selected) { e.preventDefault(); deleteCell(selected); }
   if (e.key === 'Escape') { select(null); hideMenu(); statsEl.classList.remove('open'); }
-  if (e.key === 'g' || e.key === 'п') { const p = viewCenter(); addCell('goal', p.x, p.y); e.preventDefault(); }
+  if (e.key === '1') setTab('board');
+  if (e.key === '2') setTab('calendar');
+  if (e.key === '3') setTab('grades');
+  if (S.ui.tab === 'calendar' && e.key === 'ArrowLeft') calShift(-1);
+  if (S.ui.tab === 'calendar' && e.key === 'ArrowRight') calShift(1);
 });
 
 /* ---------- toast & layout ---------- */
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
 function layout() { document.documentElement.style.setProperty('--top', $('#top').offsetHeight + 'px'); }
 window.addEventListener('resize', layout);
+try { new ResizeObserver(layout).observe($('#top')); } catch (e) {}
 window.addEventListener('beforeunload', save);
-layout(); render();
+applyTheme(); render(); layout();
 </script>
 </body>
 </html>
